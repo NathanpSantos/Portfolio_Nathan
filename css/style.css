@@ -312,7 +312,7 @@ img { max-width: 100%; }
 
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
@@ -836,5 +836,142 @@ button:focus-visible {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+}
+
+
+/* ===== CLIENTES & NEGÓCIOS ===== */
+.business-projects {
+  margin-top: 86px;
+}
+
+.business-heading {
+  margin-bottom: 28px;
+}
+
+.business-grid {
+  align-items: stretch;
+}
+
+.business-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.business-card .project-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.business-card .project-links {
+  margin-top: auto;
+}
+
+.business-thumb {
+  min-height: 205px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.business-thumb::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  right: -50px;
+  top: -70px;
+  filter: blur(8px);
+  opacity: .35;
+}
+
+.business-thumb i {
+  position: relative;
+  z-index: 1;
+  font-size: 2rem;
+  color: #fff;
+}
+
+.business-thumb span {
+  position: relative;
+  z-index: 1;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: #dcecff;
+}
+
+.business-thumb--health {
+  background: linear-gradient(145deg, #0c2030, #102a46 55%, #0c1630);
+}
+
+.business-thumb--health::after {
+  background: #17c9ff;
+}
+
+.business-thumb--commerce {
+  background: linear-gradient(145deg, #181020, #30204c 55%, #151a36);
+}
+
+.business-thumb--commerce::after {
+  background: #8b38ff;
+}
+
+.business-thumb--beauty {
+  background: linear-gradient(145deg, #271222, #3b1835 55%, #15162d);
+}
+
+.business-thumb--beauty::after {
+  background: #e052c8;
+}
+
+.business-status {
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(34,197,94,.25);
+  background: rgba(34,197,94,.08);
+  color: #9be8b4;
+  font-size: .72rem;
+  font-weight: 600;
+}
+
+.business-status--dev {
+  border-color: rgba(245,158,11,.28);
+  background: rgba(245,158,11,.08);
+  color: #ffd18a;
+}
+
+@media (max-width: 1024px) {
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .business-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .business-projects {
+    margin-top: 62px;
+  }
+
+  .business-grid,
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .business-thumb {
+    min-height: 170px;
   }
 }
