@@ -99,11 +99,31 @@ h1{letter-spacing:-.044em}
 #paper{display:none}
 @media(max-width:820px){.hero{grid-template-columns:1fr;gap:22px;margin:26px 0}.lead{margin-bottom:12px}.drop{padding:22px 14px}.brand small{display:none}.drop .btn{width:96%}}
 @media print{body.preview main{display:none}body.preview #paper{display:block;font:11pt/1.4 Arial;color:#132342}#paper article{break-inside:avoid;border-top:1px solid #bbc6dc;margin-top:14px;overflow-wrap:anywhere}#paper h2{color:#2149c3}#paper p{margin:6px 0}}
+
+#history{margin:32px 0;padding:clamp(16px,3vw,30px);border:1px solid var(--line);background:var(--sf);border-radius:18px;scroll-margin-top:14px}
+#history h2,#history p{margin:0 0 10px}
+#history p,#history small,#savearea small{font-size:14px;color:var(--mut)}
+.hrow,#savearea{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+#history select,#project{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%;min-width:0}
+#savearea{margin:16px 0;padding:16px;background:var(--sf);border:1px solid var(--line);border-radius:14px}
+#savearea small{width:100%}
+#project{flex:1 1 190px}
+.hlink{font-size:14px;margin-left:auto;color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stats div{background:var(--bg);padding:14px;border-radius:10px;font-size:13px}
+.stats b{display:block;font-size:24px;letter-spacing:-.04em}
+.record{border-top:1px solid var(--line);padding:15px 0;overflow-wrap:anywhere}
+.record strong{display:block}
+.record summary{cursor:pointer;color:var(--acc);font-size:14px;margin-top:8px}
+.record meter{display:block;width:100%;height:12px;margin-top:6px}
+.record .btn,#erase{font-size:13px;padding:7px 10px}
+@media(max-width:560px){.stats div{padding:8px;font-size:12px}.stats b{font-size:20px}.brand{gap:7px;font-size:13px}.hlink{font-size:13px}.record .hrow>div{width:100%}}
+@media print{#history,.hlink,#savearea{display:none}}
 </style>
 </head>
 <body>
 <main>
-<header class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg><strong>MKTek</strong> / Auditor GTM <small>Nathan Santos</small></header>
+<header class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg><strong>MKTek</strong> / Auditor GTM <small>Nathan Santos</small><a class="hlink" href="#history">Histórico</a></header>
 <section class="hero"><div><div class="eyebrow">GOOGLE TAG MANAGER · WEB</div>
 <h1>O que revisar primeiro no seu GTM?</h1>
 <p class="lead">Analise o JSON do seu container em 25 verificações. Veja a nota de 0 a 100 e salve um PDF gratuito com até três prioridades de correção.</p>
@@ -125,6 +145,12 @@ h1{letter-spacing:-.044em}
 
 </section><section id="res" hidden aria-live="polite"></section>
 
+<section id="history" aria-labelledby="ht">
+<div class="eyebrow">MKTek · PAINEL LOCAL</div>
+<div class="hrow"><h2 id="ht">Histórico de auditorias</h2><select id="projects" aria-label="Filtrar por projeto"></select></div>
+<p>Os resumos ficam neste navegador até você excluí-los ou limpar os dados do site. Quem usa este perfil pode vê-los.</p>
+<div id="records"></div><div class="hrow"><small id="count" role="status"></small><button class="btn" id="erase">Apagar todo o histórico</button></div>
+</section>
 <div class="foot">
   <p><b>Como a nota é calculada.</b> Cada achado reduz a nota conforme a gravidade (crítico, alto, médio ou baixo) e o número de itens afetados, com efeito decrescente: um container muito problemático se aproxima de zero sem nunca ficar negativo. A análise é feita por regras fixas, então o mesmo container sempre gera o mesmo resultado.</p>
   <p><b>Limites.</b> O JSON mostra a configuração, não o que o site realmente envia. Regras de consentimento são heurísticas: uma CMP carregada fora do GTM não é vista aqui. Valide os achados no Tag Assistant e no DebugView do GA4 antes de alterar um cliente.</p>
@@ -222,10 +248,10 @@ function render(){
   };
   $("#cp").onclick=()=>{const t=`${example?"Exemplo fictício · ":""}Auditoria de GTM${$("#cli").value?" – "+$("#cli").value:""}\nNota: ${score}/100 (${g[0]})\n${c.tags.length} tags, ${c.trg.length} gatilhos, ${c.vars.length} variáveis\n\n`+F.slice(0,3).map(f=>`[${SEV[f.s].l}] ${f.t} (${f.items.length})\n  Correção: ${f.f}`).join("\n\n");const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>ok=1,()=>0);$("#cp").textContent=ok?"Resumo copiado":"Selecione e copie manualmente";};
 }
-let example=false;
+let example=false,savedId="",alias="";
 window.addEventListener("afterprint",()=>{document.body.classList.remove("preview");$("#paper").replaceChildren()});
 function run(raw,demo=false){
-  example=demo;
+  example=demo;savedId="";alias="";
   $("#err").textContent="";R=null;$("#res").replaceChildren();
   try{R=audit(raw);flt=null;render();$("#res").scrollIntoView({behavior:"smooth",block:"start"})}
   catch(e){$("#res").hidden=true;$("#err").textContent=e instanceof SyntaxError?"Não consegui ler o arquivo: ele não é um JSON válido. Exporte de novo pelo GTM.":e.message}
@@ -305,7 +331,73 @@ function extra(){
   }
 }
 const _r=render;
-render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra()};
+render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra();savePanel()};
+
+const storageKey="mktek.auditor.history.v1";
+let rows=[],available=true;
+const keyOf=x=>x.trim().normalize("NFC").toLocaleLowerCase("pt-BR");
+function readRows(){
+  const data=JSON.parse(localStorage.getItem(storageKey)??"[]");
+  if(!Array.isArray(data)||!data.every(x=>x&&typeof x.label==="string"&&typeof x.id==="string"&&Number.isFinite(x.date)&&Number.isInteger(x.score)&&x.score>=0&&x.score<=100&&Number.isInteger(x.alerts)&&Number.isInteger(x.tags)&&Array.isArray(x.top)&&x.top.every(t=>typeof t==="string")))throw Error();
+  return data;
+}
+function refreshHistory(filter=$("#projects").value){
+  try{rows=readRows();available=true}catch{rows=[];available=false}
+  const list=$("#projects"),groups=new Map(rows.map(x=>[keyOf(x.label),x.label]));
+  list.replaceChildren(new Option("Todos os projetos",""));
+  groups.forEach((name,key)=>list.add(new Option(name,key)));
+  list.value=groups.has(filter)?filter:"";
+  list.hidden=!rows.length;$("#erase").hidden=!rows.length;
+  const subset=rows.filter(x=>!list.value||keyOf(x.label)===list.value);
+  $("#count").textContent=available?(rows.length?subset.length+" de "+rows.length+" auditorias salvas":""):"Histórico indisponível. Verifique o armazenamento do navegador.";
+  const box=$("#records");
+  if(!subset.length){box.textContent=available?"Após analisar um JSON, dê um nome ao projeto e clique em “Salvar no histórico”. O exemplo não é salvo.":"";return}
+  const mean=Math.round(subset.reduce((a,x)=>a+x.score,0)/subset.length);
+  box.innerHTML=`<div class="stats"><div>Auditorias<b>${subset.length}</b></div><div>Nota média<b>${mean}</b></div><div>Última nota<b>${subset[0].score}</b></div></div>`;
+  const prior=new Map(),changes=new Map();
+  for(const x of [...subset].reverse()){
+    const k=keyOf(x.label);
+    if(prior.has(k))changes.set(x.id,x.score-prior.get(k));
+    prior.set(k,x.score);
+  }
+  subset.forEach(x=>{
+    const el=document.createElement("article"),delta=changes.get(x.id);
+    el.className="record";
+    el.innerHTML=`<div class="hrow"><div><strong>${esc(x.label)}</strong><small>${new Date(x.date).toLocaleString("pt-BR")} · ${x.tags} ${x.tags===1?"tag":"tags"} · ${x.alerts} ${x.alerts===1?"alerta":"alertas"}</small></div><div><b>${x.score}/100</b> · ${delta===undefined?"Primeira análise":(delta>0?"+":"")+delta+" pts vs. anterior"}<meter aria-label="Nota" max="100" value="${x.score}"></meter></div><button class="btn">Excluir</button></div>`;
+    if(x.top.length)el.insertAdjacentHTML("beforeend",`<details><summary>Ver prioridades</summary><ol>${x.top.map(t=>"<li>"+esc(t)+"</li>").join("")}</ol></details>`);
+    el.querySelector("button").onclick=()=>{if(confirm("Excluir esta auditoria de "+x.label+"?"))writeHistory(a=>a.filter(y=>y.id!==x.id),list.value)};
+    box.append(el);
+  });
+}
+function writeHistory(fn,filter){
+  try{const next=fn(readRows());if(next.length)localStorage.setItem(storageKey,JSON.stringify(next));else localStorage.removeItem(storageKey)}
+  catch{$("#count").textContent="Falha ao gravar o histórico. Confira o espaço e as permissões.";return false}
+  refreshHistory(filter);syncButton();return true;
+}
+function syncButton(){
+  const b=$("#saveOne");if(!b)return;
+  const done=rows.some(x=>x.id===savedId);
+  b.disabled=done||!available;$("#project").disabled=done;
+  b.textContent=done?"Resumo salvo ✓":"Salvar no histórico";
+}
+function savePanel(){
+  if(example)return;
+  const f=document.createElement("form");f.id="savearea";
+  f.innerHTML='<label for="project">Projeto</label><input required maxlength="64" id="project" placeholder="Ex. Loja A · Web" autocomplete="off"><button class="btn pri" id="saveOne">Salvar no histórico</button><a class="hlink" href="#history">Ver histórico</a><small>Repita o nome para comparar notas. Salva apenas o apelido, a data, os indicadores e até três títulos de alerta. Evite dados pessoais.</small><span role="status" id="saved"></span>';
+  $(".sum").after(f);$("#project").value=alias;$("#project").oninput=e=>alias=e.target.value;syncButton();
+  f.onsubmit=e=>{
+    e.preventDefault();const label=alias.trim();
+    if(!label){$("#saved").textContent="Digite um nome para o projeto.";return}
+    if($("#saveOne").disabled)return;
+    const item={id:crypto.randomUUID(),date:Date.now(),label,score:R.score,tags:R.c.tags.length,alerts:R.F.length,top:R.F.slice(0,3).map(x=>x.t)};
+    if(writeHistory(a=>[item,...a],keyOf(label))){savedId=item.id;syncButton();$("#saved").textContent="Histórico atualizado."}
+    else $("#saved").textContent="Não foi possível salvar neste navegador.";
+  };
+}
+$("#projects").onchange=()=>refreshHistory();
+$("#erase").onclick=()=>{if(confirm("Apagar permanentemente todas as auditorias de todos os projetos deste navegador?"))writeHistory(()=>[],"")};
+window.addEventListener("storage",e=>{if(!e.key||e.key===storageKey){refreshHistory();syncButton()}});
+refreshHistory();
 </script>
 </body>
 </html>
