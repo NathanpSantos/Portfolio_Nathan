@@ -259,6 +259,27 @@ nav svg{width:19px;height:19px}
 .goalCard small{color:var(--mut);margin:7px 0}
 .goalCard p{margin:5px 0;font-size:14px}
 @media print{#paper .overview{overflow-wrap:anywhere}}
+.board{margin:18px 0;min-width:0;overflow-wrap:anywhere}
+#res>.board{background:var(--sf);border:1px solid var(--line);padding:18px;border-radius:14px}
+.boardLead{font-size:15px;padding:12px 0 12px 16px;border-left:3px solid var(--acc);margin-bottom:16px}
+.boardLead b{display:block;font-size:18px;line-height:1.35;margin:5px 0}
+.boardLead small{font-size:11px;letter-spacing:.12em;color:var(--acc);font-weight:750}
+.states{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.board .risk{--tone:#b63044}.board .check{--tone:#925b03}.board .seen{--tone:#07714f}.board .unknown{--tone:#586583}
+@media screen and (prefers-color-scheme:dark){.board .risk{--tone:#ff92a2}.board .check{--tone:#ffca66}.board .seen{--tone:#62dcb0}.board .unknown{--tone:#b1c1dc}}
+.state{background:color-mix(in srgb,var(--tone) 6%,var(--sf));color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 28%,var(--sf));text-align:left;padding:12px;border-radius:12px;font:600 13px/1.35 system-ui;min-width:0}
+.state span,.diagnosisLine>span{display:flex;align-items:center;gap:9px;color:var(--tone)}
+.state b{font-size:25px;font-variant-numeric:tabular-nums}
+.board i{font:700 15px/1 system-ui;display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;border:1.5px solid currentColor}
+.state:enabled,.boardNote button{cursor:pointer}
+.state[aria-pressed=true],.state:enabled:hover{box-shadow:inset 0 0 0 1px var(--tone)}
+.boardNote{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:13px;margin:6px 0}
+.boardNote button{background:none;color:var(--acc);border:none;font:inherit;font-weight:650;padding:10px 2px;white-space:nowrap}
+.board>small{color:var(--mut);display:block;font-size:13px}
+.diagnosisLine{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:200px 1fr;gap:10px;font-size:14px;align-items:start;break-inside:avoid}
+.diagnosisLine>span{font-size:13px;font-weight:600}
+@media screen and (max-width:800px){.states{grid-template-columns:repeat(2,minmax(0,1fr))}.diagnosisLine{grid-template-columns:1fr}.state{padding:10px}}
+@media print{#paper .board{margin:10px 0}#paper .state{background:white;padding:6px;font-size:9pt;border-radius:5px;color:var(--tone);border-color:#a1aec1}#paper .state b{font-size:14pt}#paper .diagnosisLine{font-size:9pt;padding:6px 0;grid-template-columns:150px 1fr;border-color:#d5dce7}#paper .diagnosisLine>span{font-size:8pt}#paper .board i{font-size:11px;min-width:14px;height:14px}}
 </style>
 </head>
 <body>
@@ -450,9 +471,9 @@ function render(){
     <h2>${example?"Exemplo fictício · ":""}${esc($("#cli").value||"Auditoria de configuração")} · ${score}/100</h2>
     <p>${esc($("#age").value)} · ${c.tags.length} tags · ${c.trg.length} gatilhos · ${c.vars.length} variáveis</p>
     <p>${total} verificações · ${F.length} alertas · ${Math.min(3,F.length)} prioridades nesta prévia</p>
-    ${planPrint()}<section class="technical"><h2>Detalhes para o especialista</h2>
+    ${jsonBoard(R).paper}${planPrint()}<section class="technical"><h2>Detalhes para o especialista</h2>
     ${F.slice(0,3).map((f,i)=>`<article><h3>${i+1}. ${esc(f.t)} (${SEV[f.s].l})</h3><p>${esc(f.w)}</p><p><b>Onde verificar</b> — ${esc(f.items.slice(0,5).join(", "))}${f.items.length>5?" …":""}</p><p><b>Ação sugerida</b> — ${esc(f.f)}</p></article>`).join("")}
-    <article><h3>Cobertura · sinais no JSON</h3>${coverage(c).map(([n,ok,t,state])=>esc(n)+" — "+(state||(ok?"indício encontrado":"a verificar"))).join("<br>")}</article><hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small></section>`;
+    <article><h3>Cobertura · sinais no JSON</h3>${coverage(c).map(([n,ok,t,state])=>esc(n)+" — "+(state||(ok?"indício encontrado":"a verificar"))).join("<br>")}</article><hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small>${jsonBoard(R).appendix}</section>`;
     document.body.classList.add("preview");window.print();
   };
   $("#askGtm").onclick=()=>{
@@ -627,8 +648,78 @@ function drawPlan(){
  prepare();
 }
 
+const levels=[["risk","!","Possível problema"],["check","?","Validar"],["seen","✓","Evidência encontrada"],["unknown","–","Não verificado"]];
+function diagnosis(rows){
+ const ordered=rows.slice().sort((a,b)=>a[0]-b[0]);
+ const counts=levels.map((_,i)=>rows.filter(row=>row[0]===i).length);
+ const first=ordered.find(r=>r[0]<2)||ordered.find(r=>r[0]===3)||ordered[0];
+ const card=(i,print)=>{const [cls,icon,name]=levels[i];
+ const body=`<span><i aria-hidden="true">${icon}</i><b>${counts[i]}</b></span>${name}`;
+ return print?`<div class="state ${cls}">${body}</div>`:`<button type="button" class="state ${cls}" data-state="${i}" aria-pressed="false" ${counts[i]?"":"disabled"}>${body}</button>`};
+ const tiles=print=>'<div class="states">'+levels.map((_,i)=>card(i,print)).join("")+'</div>';
+ const rowsHTML=ordered.map(([i,title,detail])=>`<div class="diagnosisLine ${levels[i][0]}" data-line="${i}"><span><i aria-hidden="true">${levels[i][1]}</i>${levels[i][2]}</span><div><b>${esc(title)}</b><div>${esc(detail)}</div></div></div>`).join("");
+ const lead=`<div class="boardLead"><small>PRIMEIRO PASSO</small><b>${esc(first[1])}</b>${esc(first[2])}</div>`;
+ const key="Os números resumem os itens deste painel. Uma evidência não garante que a plataforma registrou a conversão.";
+ return {
+ screen:`<section class="board" aria-label="Diagnóstico visual">${lead}${tiles(false)}<div class="boardNote"><span aria-live="polite">Selecione um indicador para ver os detalhes.</span><button type="button" data-all aria-expanded="false">Ver todos</button></div><div class="boardRows" hidden>${rowsHTML}</div><small>${key}</small></section>`,
+ paper:'<section class="board">'+tiles(true)+'</section>',
+ appendix:'<div class="board"><h3>Itens do diagnóstico</h3>'+rowsHTML+'</div>',
+ text:ordered.map(([i,t,d])=>levels[i][2]+" · "+t+" — "+d).join("\n"),
+ first:"Prioridade: "+first[1]+" — "+first[2]
+ };
+}
+document.addEventListener("click",e=>{
+ const button=e.target.closest(".board button");if(!button)return;
+ const panel=button.closest(".board"),list=panel.querySelector(".boardRows"),all=panel.querySelector("[data-all]");
+ const key=button.dataset.state;
+ const close=key===undefined?all.getAttribute("aria-expanded")==="true":button.getAttribute("aria-pressed")==="true";
+ list.hidden=close;
+ panel.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",String(!close&&key===b.dataset.state)));
+ list.querySelectorAll("[data-line]").forEach(row=>row.hidden=key!==undefined&&row.dataset.line!==key);
+ all.setAttribute("aria-expanded",String(!close&&key===undefined));all.textContent=!close&&key===undefined?"Recolher":"Ver todos";
+ panel.querySelector("[aria-live]").textContent=close?"Selecione um indicador para ver os detalhes.":key===undefined?"Todos os itens":levels[+key][2];
+});
+function jsonBoard(r){
+ const signals=coverage(r.c);
+ const rows=r.F.slice(0,3).map(f=>[["critico","alto"].includes(f.s)?0:1,f.t,f.f]);
+ for(const [name,flag,tip,partial] of signals)rows.push([partial?1:flag?2:3,name,partial?"Indícios parciais. "+tip:flag?"Há uma referência na configuração. "+tip:"Sem sinal conclusivo no arquivo. "+tip]);
+ rows.push([3,"Recebimento dos eventos","Faça uma ação de teste e confira o registro no destino. O JSON mostra apenas a configuração."]);
+ return diagnosis(rows);
+}
+function siteBoard(s,review,partial,goal){
+ const rows=[];
+ if(s.callCheck)rows.push([0,"Conferir o botão de ligação","O botão e a regra de medição parecem usar critérios diferentes. Teste a abertura da lista e o toque no número separadamente."]);
+ for(const [title,why,how] of review.alerts)rows.push([/instalação mista/i.test(title)?1:0,title,why+" "+how]);
+ const [label,how]=testsByGoal[goal];
+ rows.push([1,"Testar "+label.toLowerCase(),how]);
+ if(partial)rows.push([3,"Configuração externa","A leitura não cobriu todos os scripts. Solicite a conferência do container ou teste pelo navegador."]);
+ const platforms=[["Google Analytics 4",s.ga.length],["Google Ads",s.ads.length],["Google Tag Manager",s.gtm.length],["Meta Pixel",s.meta],["TikTok Pixel",s.tiktok]];
+ for(const [name,v] of platforms)rows.push([v?2:3,name,v?"Há referência no código consultado. Confira o destino na análise técnica.":"Nenhuma referência visível nas fontes lidas. Verifique apenas se a empresa usa esta plataforma."]);
+ if(s.wa)rows.push([2,"WhatsApp","Há um link de contato. A conversa iniciada deve ser conferida à parte."]);
+ if(s.phone)rows.push([2,"Telefone","Há um link de telefone. O clique não comprova que a chamada foi atendida."]);
+ if(s.form)rows.push([2,"Formulário","O código inclui formulário. Confira se ele é usado para captar contatos."]);
+ rows.push([1,"Escolhas de privacidade","Compare os envios antes e depois da escolha do visitante."]);
+ rows.push([3,"Registro da conversão","A leitura da página não confirma recebimento. Compare o teste com o registro na conta."]);
+ return diagnosis(rows);
+}
+function eventsBoard(events,loaders,focused,legacy,failed,repeat){
+ const rows=[];
+ if(focused)rows.push([focused[2],focused[0],focused[3]]);
+ if(legacy)rows.push([0,"Analytics antigo","Foi observada uma tentativa de envio para Universal Analytics. Confira a origem desse código."]);
+ if(failed)rows.push([events.some(e=>e.status>=400)?0:1,"Verificar requisições sem sucesso","Confira o status e o horário na sequência técnica. Ausência de resposta não prova perda de dados."]);
+ if(repeat)rows.push([1,"Conferir repetição","Verifique se houve uma ou várias ações no intervalo sinalizado."]);
+ if(loaders.length)rows.push([2,"Carregadores","A gravação registra pedidos de carregamento. Isso não confirma execução."]);
+ for(const product of ["GA4","Google Ads","Meta"]){
+  const observed=events.filter(e=>e.product===product);
+  if(observed.length)rows.push([2,product,"Há tentativas de envio na gravação. Confira os destinos e o resultado HTTP."]);
+ }
+ if(!events.length)rows.push([1,"Repetir a gravação","Comece antes de abrir a página e execute apenas uma ação de teste."]);
+ rows.push([3,"Recebimento na plataforma","Compare o horário do teste com o registro na plataforma de destino."]);
+ return diagnosis(rows);
+}
+
 const _r=render;
-render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra();savePanel();showCoverage();drawPlan()};
+render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra();savePanel();showCoverage();drawPlan();$(".sum").insertAdjacentHTML("afterend",jsonBoard(R).screen)};
 
 function coverage(c){
  const tags=c.live,active=new Set(tags.flatMap(t=>t.firingTriggerId||[]));
@@ -903,21 +994,25 @@ function presentSite(url,s,local){
  const title=`<h2>Detalhes para o especialista</h2><p><b>${esc(scope)}</b></p>${sourceLines.map(line=>"<p>"+esc(line)+"</p>").join("")}<h3>Código legado e sobreposição</h3><ul>${review.info.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul><p>${limit}</p>`;
  const signals=`<h3>Sinais encontrados · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não visto na análise"}</span></div>`).join("")}</div>`;
  const inventory=found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(" · ")||"Nenhuma referência entre os sinais pesquisados.";
- const request=()=>["Olá! Pode validar a medição desta página?",name,describeGoal(),date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
+ const panel=()=>siteBoard(s,review,local||ok.length<s.gtm.length,$("#siteGoal").value);
+ const request=()=>["Olá! Pode validar a medição desta página?",name,describeGoal(),panel().first,date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
  const box=$("#webResult");box.hidden=false;
  box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
   <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
- <div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView">${simple}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
+ <div id="webBoard"></div><div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView">${simple}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
  <p class="formatNote">O PDF inclui o resumo e a análise técnica. Para encaminhar uma mensagem, use “Pedir validação técnica”.</p>
  <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
  <div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
  const changeView=technical=>{for(const [id,active] of [["simple",!technical],["expert",technical]]){$("#"+id+"View").hidden=!active;$("#"+id+"Btn").setAttribute("aria-pressed",active)}};
  $("#simpleBtn").onclick=()=>changeView(false);$("#expertBtn").onclick=()=>changeView(true);
  $("#sendBrief").onclick=()=>prepareHandoff(request());
- const describeGoal=attachGuide(url,s,local,box);$("#pitch").value=pitch;$("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],checks);
+ const describeGoal=attachGuide(url,s,local,box);
+ const updateBoard=()=>$("#webBoard").innerHTML=panel().screen;
+ $("#siteGoal").addEventListener("change",updateBoard);updateBoard();
+ $("#pitch").value=pitch;$("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],checks);
  $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
  $("#webPdf").onclick=()=>{
-  $("#paper").innerHTML=intro+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}</section>`;
+  $("#paper").innerHTML=intro+panel().paper+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}${panel().appendix}</section>`;
   document.body.classList.add("preview");window.print()
  };
  $("#webClear").onclick=()=>{if(guided){resetNetwork();clearGuide()}box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
@@ -1100,7 +1195,9 @@ function assess(events,demo){
  if(!matches.length)details.push("O evento pode usar outro nome. Consulte a sequência técnica.");
  if(events.some(e=>e.product==="Google Ads"))details.push("Ações do Ads exigem conferir o rótulo. Uma conversão genérica não identifica a ação.");
  details.push("O nome e o status não comprovam o resultado comercial. "+how);
- return [name+" · "+result,details.join(" ")]
+ const mismatch=linked?.ids.length&&destHit.some(id=>/^(AW-|G-)/.test(id)&&!linked.ids.includes(id));
+ const level=repeated||mismatch||!same.length||ok.length!==same.length?1:2;
+ return [name+" · "+result,details.join(" "),level,repeated?"Compare os horários com a ação realizada.":mismatch?"Confira se o destino do evento pertence à empresa.":!same.length?"Confira o nome do evento e a página em que a ação termina.":ok.length!==same.length?"Verifique o status das tentativas antes de considerar a ação medida.":"O nome é compatível com a ação escolhida. Confirme a entrada do evento na conta."]
 }
 $("#testGoal").innerHTML='<option value="">Todos os eventos</option>'+goalOptions;
 function rerun(){
@@ -1203,13 +1300,14 @@ function renderNetwork(data,demo,again=false){
  const overview=known.length?"Ações e sinais na gravação: "+known.join(" · ")+".":"";
  const technical=`<h3>Sequência de eventos</h3><p>${note}</p><p>Carregadores detectados: ${esc(loaders.slice(0,15).join(", ")||"nenhum identificado")}</p>`;
  box.hidden=false;
- box.innerHTML=header+guidedHTML+metrics+"<p>"+esc(overview)+"</p>"+summary+`<p>${scope}</p><div class="handoffBar"><button class="btn pri" id="harShare">Pedir validação técnica</button><button class="btn" id="harPDF">Salvar PDF</button><button class="btn" id="harReset">Limpar gravação</button></div><p>O resumo compartilhável mostra até 25 registros, prioriza alertas e omite nomes personalizados. Os IDs dos destinos permanecem visíveis.</p><details><summary>Ver eventos e destinos (${events.length})</summary>${technical}<div id="logRows"></div><button class="btn" id="moreRows">Ver mais</button></details>`;
+ const dashboard=eventsBoard(events,loaders,focused,legacy,failed,repeat);
+ box.innerHTML=header+dashboard.screen+guidedHTML+metrics+"<p>"+esc(overview)+"</p>"+summary+`<p>${scope}</p><div class="handoffBar"><button class="btn pri" id="harShare">Pedir validação técnica</button><button class="btn" id="harPDF">Salvar PDF</button><button class="btn" id="harReset">Limpar gravação</button></div><p>O resumo compartilhável mostra até 25 registros, prioriza alertas e omite nomes personalizados. Os IDs dos destinos permanecem visíveis.</p><details><summary>Ver eventos e destinos (${events.length})</summary>${technical}<div id="logRows"></div><button class="btn" id="moreRows">Ver mais</button></details>`;
  let offset=0;
  const more=()=>{const next=events.slice(offset,offset+50);$("#logRows").insertAdjacentHTML("beforeend",next.map(e=>row(e,false)).join(""));offset+=next.length;$("#moreRows").hidden=offset>=events.length};
  more();$("#moreRows").onclick=more;
  const title=demo?"TagAudit · EXEMPLO FICTÍCIO":"TagAudit · Gravação de rede";
- $("#harShare").onclick=()=>prepareHandoff([title,focused?focused.join("\n"):"Ação testada: [descreva antes de enviar]","Sinais de envio: "+events.length+" · Repetições a conferir: "+repeat+" · Erros ou sem resposta: "+failed,...findings.map(a=>a.join(" — ")),scope,"Amostra de "+excerpt.length+" registros em UTC",excerpt.map(e=>[clock(e),e.product,e.dest,safeName(e),e.status||"sem resposta",e.repeat?"revisar repetição":""].filter(Boolean).join(" · ")).join("\n"),"Pode verificar os disparos e o recebimento de cada ação na plataforma?"].join("\n\n"));
- $("#harPDF").onclick=()=>{$("#paper").innerHTML=header+guidedHTML+metrics+"<p>"+esc(overview)+"</p>"+summary+"<p>"+scope+"</p><section class=technical>"+header+technical+"<p>Amostra de "+excerpt.length+" registros com prioridade para alertas. Nomes personalizados omitidos.</p>"+excerpt.map(e=>row(e,true)).join("")+"</section>";document.body.classList.add("preview");window.print()};
+ $("#harShare").onclick=()=>prepareHandoff([title,focused?focused.slice(0,2).join("\n"):"Ação testada: [descreva antes de enviar]","Sinais de envio: "+events.length+" · Repetições a conferir: "+repeat+" · Erros ou sem resposta: "+failed,...findings.map(a=>a.join(" — ")),scope,"Amostra de "+excerpt.length+" registros em UTC",excerpt.map(e=>[clock(e),e.product,e.dest,safeName(e),e.status||"sem resposta",e.repeat?"revisar repetição":""].filter(Boolean).join(" · ")).join("\n"),"Pode verificar os disparos e o recebimento de cada ação na plataforma?"].join("\n\n"));
+ $("#harPDF").onclick=()=>{$("#paper").innerHTML=header+dashboard.paper+guidedHTML+metrics+"<p>"+esc(overview)+"</p>"+summary+"<p>"+scope+"</p><section class=technical>"+header+technical+"<p>Amostra de "+excerpt.length+" registros com prioridade para alertas. Nomes personalizados omitidos.</p>"+excerpt.map(e=>row(e,true)).join("")+dashboard.appendix+"</section>";document.body.classList.add("preview");window.print()};
  $("#harReset").onclick=()=>{resetNetwork();clearGuide();$("#harPick").focus()};
  box.focus();box.scrollIntoView();
 }
