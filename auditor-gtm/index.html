@@ -118,7 +118,7 @@ h1{letter-spacing:-.044em}
 .record meter{display:block;width:100%;height:12px;margin-top:6px}
 .record .btn,#erase{font-size:13px;padding:7px 10px}
 @media(max-width:560px){.stats div{padding:8px;font-size:12px}.stats b{font-size:20px}.brand{gap:7px;font-size:13px}.hlink{font-size:13px}.record .hrow>div{width:100%}}
-@media print{#history,.hlink,#savearea{display:none}}
+@media print{#cloud,#history,.hlink,#savearea{display:none}}
 </style>
 </head>
 <body>
@@ -145,7 +145,7 @@ h1{letter-spacing:-.044em}
 
 </section><section id="res" hidden aria-live="polite"></section>
 
-<section id="history" aria-labelledby="ht">
+<section id="cloud"></section><section id="history" aria-labelledby="ht">
 <div class="eyebrow">MKTek · PAINEL LOCAL</div>
 <div class="hrow"><h2 id="ht">Histórico de auditorias</h2><select id="projects" aria-label="Filtrar por projeto"></select></div>
 <p>Os resumos ficam neste navegador até você excluí-los ou limpar os dados do site. Quem usa este perfil pode vê-los.</p>
@@ -383,7 +383,7 @@ function syncButton(){
 function savePanel(){
   if(example)return;
   const f=document.createElement("form");f.id="savearea";
-  f.innerHTML='<label for="project">Projeto</label><input required maxlength="64" id="project" placeholder="Ex. Loja A · Web" autocomplete="off"><button class="btn pri" id="saveOne">Salvar no histórico</button><a class="hlink" href="#history">Ver histórico</a><small>Repita o nome para comparar notas. Salva apenas o apelido, a data, os indicadores e até três títulos de alerta. Evite dados pessoais.</small><span role="status" id="saved"></span>';
+  f.innerHTML='<label for="project">Projeto</label><input required maxlength="64" id="project" placeholder="Ex. Loja A · Web" autocomplete="off"><button class="btn pri" id="saveOne">Salvar no histórico</button><button type="button" id="sendCloud" class="btn" hidden>Salvar na nuvem</button><a class="hlink" href="#history">Ver histórico</a><small>Repita o nome para comparar notas. Salva apenas o apelido, a data, os indicadores e até três títulos de alerta. Evite dados pessoais.</small><span role="status" id="saved"></span>';
   $(".sum").after(f);$("#project").value=alias;$("#project").oninput=e=>alias=e.target.value;syncButton();
   f.onsubmit=e=>{
     e.preventDefault();const label=alias.trim();
@@ -399,5 +399,5 @@ $("#erase").onclick=()=>{if(confirm("Apagar permanentemente todas as auditorias 
 window.addEventListener("storage",e=>{if(!e.key||e.key===storageKey){refreshHistory();syncButton()}});
 refreshHistory();
 </script>
-</body>
+<script src="./cloud.js"></script></body>
 </html>
