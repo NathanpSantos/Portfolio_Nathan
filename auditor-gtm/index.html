@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Auditor GTM · MKTek</title>
+<meta name="claude:search" content="Auditor de containers do Google Tag Manager em português. Carregue o JSON exportado e receba uma nota de saúde de 0 a 100 com problemas de duplicação, consentimento (LGPD), conversões e organização. A análise roda no navegador e nada é enviado. Parecido com checklists de auditoria de GTM e ferramentas de auditoria de tags.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+
+<style>
+:root{--bg:#F2F4F8;--sf:#fff;--ink:#0F1B33;--mut:#556182;--line:#D9DFEA;--acc:#2447F5;--on:#fff;--crit:#C4122F;--high:#C2500A;--med:#8A6700;--low:#4E5F88;--ok:#14804F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1424;--sf:#161E33;--ink:#E8ECF6;--mut:#9AA6C2;--line:#27314D;--acc:#7C95FF;--on:#0E1424;--crit:#FF6B7F;--high:#FF9B59;--med:#E6B84A;--low:#93A3CC;--ok:#4FD39A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1424;--sf:#161E33;--ink:#E8ECF6;--mut:#9AA6C2;--line:#27314D;--acc:#7C95FF;--on:#0E1424;--crit:#FF6B7F;--high:#FF9B59;--med:#E6B84A;--low:#93A3CC;--ok:#4FD39A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:0 0 12px;font-weight:700;max-width:18ch}
+.lead{color:var(--mut);max-width:60ch;margin:0 0 24px}
+.brand{font-weight:600;color:var(--mut);margin-bottom:28px;font-size:15px}
+.drop{border:2px dashed var(--line);background:var(--sf);border-radius:14px;padding:30px 22px;text-align:center;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--sf))}
+.drop b{font-size:19px;display:block;margin-bottom:4px}
+.drop p{margin:0 0 16px;color:var(--mut);font-size:14.5px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:9px 16px;border-radius:9px;cursor:pointer;margin:3px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn:hover{filter:brightness(.96)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+details.paste{margin-top:14px;text-align:left}
+details.paste summary{cursor:pointer;color:var(--mut);font-size:14px}
+textarea{width:100%;min-height:110px;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.how{font-size:13.5px;color:var(--mut);margin:12px 0 0}
+.err{color:var(--crit);font-weight:600;margin-top:12px}
+#res{margin-top:34px}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:24px}
+.ring{position:relative;width:176px;height:176px}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:13}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.ring .n{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .n b{font-size:50px;line-height:1;letter-spacing:-.03em}
+.ring .n span{font-size:13px;color:var(--mut);margin-top:4px}
+.sum h2{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+.sum p{margin:0 0 14px;color:var(--mut)}
+.inv{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
+.inv span b{font-size:18px;margin-right:4px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.meta input{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sf);color:var(--ink);min-width:0;flex:1 1 180px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 12px;align-items:center}
+.chip{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:var(--sf);color:var(--ink);border-radius:99px;padding:5px 13px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.f{background:var(--sf);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;margin-bottom:10px}
+.f summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.f summary::-webkit-details-marker{display:none}
+.f summary::after{content:"+";margin-left:auto;font-weight:700;color:var(--mut)}
+.f[open] summary::after{content:"–"}
+.tag{font-size:13px;font-weight:700;color:var(--c);min-width:58px}
+.ttl{font-weight:600;flex:1 1 320px}
+.cnt{font-size:13px;color:var(--mut)}
+.bd{padding:0 16px 16px 16px;font-size:15px}
+.bd h4{margin:12px 0 2px;font-size:14px}
+.bd p{margin:0;max-width:70ch}
+.bd ul{margin:6px 0 0;padding-left:20px;color:var(--mut);font-size:14px;columns:2;column-gap:28px}
+.bd li{break-inside:avoid;overflow-wrap:anywhere}
+.ok{border:1px solid var(--line);border-left:5px solid var(--ok);background:var(--sf);padding:14px 16px;border-radius:10px;color:var(--mut)}
+.foot{margin-top:30px;font-size:13px;color:var(--mut)}
+.foot p{max-width:78ch}
+.xs{margin-top:16px;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.xs.lock{border-left:5px solid var(--acc)}
+.xs h3{margin:0 0 8px;font-size:20px}.xs h4{margin:14px 0 4px}
+.xs p{margin:0 0 8px;max-width:70ch}.xs ol{margin:0;padding-left:20px;max-width:70ch}
+.xh{display:flex;gap:14px;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.xh span{color:var(--mut);font-size:14px}.lg{max-height:48px;max-width:160px}
+.cd{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cd input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);flex:1 1 180px;min-width:0}
+a.btn{text-decoration:none;display:inline-block}
+.lk summary{cursor:not-allowed}.lk summary::after{content:"Completo no relatório pago";font-size:13px}
+@media print{.lock{display:none}}
+@media (max-width:640px){.sum{grid-template-columns:1fr;justify-items:center;text-align:center}.inv{justify-content:center}.bd ul{columns:1}}
+@media print{body{background:#fff;color:#000}.drop,.filters,.btns,.how,.foot .noprint,.meta input{display:none!important}.f{break-inside:avoid}.f .bd{display:block}.pm{display:block!important}}
+.pm{display:none;margin:0 0 8px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.ring .fg{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">Nathan Santos · MKTek</div>
+<h1>Audite seu container do Google Tag Manager</h1>
+<p class="lead">Envie o JSON exportado e receba uma nota de 0 a 100, com orientações para os três principais achados. A análise roda no seu navegador: o arquivo não sai do seu computador.</p>
+
+<div class="drop" id="drop">
+  <b>Solte aqui o arquivo .json do container</b>
+  <p>Versão beta para containers Web</p>
+  <button class="btn pri" id="pick">Escolher arquivo</button>
+  <button class="btn" id="demo">Ver com um exemplo</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <details class="paste"><summary>Prefere colar o JSON?</summary>
+    <textarea id="ta" aria-label="JSON do container" placeholder="Cole aqui o conteúdo do arquivo exportado"></textarea>
+    <button class="btn" id="go">Auditar texto colado</button>
+  </details>
+  <p class="how" style="margin-bottom:0">No GTM: Administrador → Exportar contêiner → escolha a versão → baixe o arquivo.</p>
+  <div class="err" id="err" role="alert"></div>
+</div>
+
+<section id="res" hidden aria-live="polite"></section>
+
+<div class="foot">
+  <p><b>Como a nota é calculada.</b> Cada achado reduz a nota conforme a gravidade (crítico, alto, médio ou baixo) e o número de itens afetados, com efeito decrescente: um container muito problemático se aproxima de zero sem nunca ficar negativo. A análise é feita por regras fixas, então o mesmo container sempre gera o mesmo resultado.</p>
+  <p><b>Limites.</b> O JSON mostra a configuração, não o que o site realmente envia. Regras de consentimento são heurísticas: uma CMP carregada fora do GTM não é vista aqui. Valide os achados no Tag Assistant e no DebugView do GA4 antes de alterar um cliente.</p>
+</div>
+</main>
+
+<script>
+const ALLP="2147479553",$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p=(t,k)=>{const x=(t.parameter||[]).find(a=>a.key===k);return x?x.value:undefined};
+const SEV={critico:{l:"Crítico",w:14,v:"--crit"},alto:{l:"Alto",w:7,v:"--high"},medio:{l:"Médio",w:3.5,v:"--med"},baixo:{l:"Baixo",w:1.2,v:"--low"}};
+const CONV=t=>t.type==="awct"||(t.type==="gaawe"&&/^(purchase|generate_lead|sign_up|begin_checkout|add_payment_info|lead|conversion)/i.test(p(t,"eventName")||""));
+const MKT=t=>["html","img","awct","sp","gaawc","googtag"].includes(t.type)||/^cvt_/.test(t.type);
+const hasCMP=c=>c.trg.some(x=>/consent/i.test(x.type))||c.tags.some(t=>(/^cvt_/.test(t.type)||t.type==="html")&&/consent|cookiebot|onetrust|iubenda|usercentrics|complianz|termly|cookieyes/i.test(t.name+(p(t,"html")||"")))||c.tpl.some(x=>/consent|cookie|cmp/i.test(x.name||""));
+const html=t=>t.type==="html"?(p(t,"html")||""):"";
+const GEN=/^(tag|trigger|gatilho|variable|vari[aá]vel|new|novo|untitled|sem t[ií]tulo|teste?|test)\s*\d*$|c[oó]pia|copy of|\(\d+\)\s*$/i;
+
+const RULES=[
+{s:"critico",c:"Dados",t:"Tags do Universal Analytics ainda no container",w:"O Universal Analytics parou de coletar dados em 2023. Essas tags não medem nada e só aumentam o peso da página.",f:"Exclua as tags UA e confirme que o GA4 cobre os mesmos eventos.",fn:c=>c.tags.filter(t=>t.type==="ua").map(t=>t.name)},
+{s:"critico",c:"Dados",t:"Tag de configuração do GA4 duplicada para o mesmo ID",w:"Duas configurações para a mesma propriedade fazem cada visita ser contada duas vezes e inflam páginas vistas e sessões.",f:"Mantenha uma única tag do Google (config) por ID de medição e remova a outra.",fn:c=>{const g={};c.live.filter(t=>t.type==="gaawc"||t.type==="googtag").forEach(t=>{const k=p(t,"measurementId")||p(t,"tagId")||"?";(g[k]=g[k]||[]).push(t.name)});return Object.entries(g).filter(([,a])=>a.length>1).map(([k,a])=>k+": "+a.join(", "))}},
+{s:"critico",c:"Privacidade",t:"Nenhum sinal de CMP ou Consent Mode",w:"Existem tags de marketing e analytics, mas nenhuma plataforma de consentimento ou configuração de Consent Mode foi detectada. Na LGPD, coletar antes do aceite expõe o cliente e a agência.",f:"Implante uma CMP compatível com Consent Mode v2, defina o padrão como negado em um gatilho Consent Initialization e libere por categoria.",fn:c=>c.live.some(MKT)&&!hasCMP(c)?["Nenhuma CMP ou Consent Mode encontrado neste container (a CMP pode estar fora do GTM)"]:[]},
+{s:"alto",c:"Privacidade",t:"Consent Mode sem os sinais da versão 2",w:"O padrão de consentimento não declara ad_user_data e ad_personalization. O Google Ads pode limitar conversões e remarketing na Europa e em integrações que exigem v2.",f:"Inclua os quatro sinais (ad_storage, analytics_storage, ad_user_data, ad_personalization) no comando de consentimento padrão.",fn:c=>c.tags.filter(t=>{const h=html(t);return /consent['"]\s*,\s*['"]default/.test(h)&&!(/ad_user_data/.test(h)&&/ad_personalization/.test(h))}).map(t=>t.name)},
+{s:"alto",c:"Conversões",t:"Conversão disparando em todas as páginas",w:"Uma conversão ligada ao gatilho All Pages registra uma conversão a cada visita, e não a cada ação do usuário. Os relatórios e o lance automático são distorcidos.",f:"Troque o gatilho por um evento real: envio de formulário, página de obrigado ou clique no WhatsApp.",fn:c=>c.live.filter(t=>CONV(t)&&(t.firingTriggerId||[]).includes(ALLP)).map(t=>t.name)},
+{s:"alto",c:"Conversões",t:"Conversão que pode disparar várias vezes no mesmo evento",w:"Com a opção de disparo ilimitado, a mesma ação pode gerar mais de uma conversão.",f:"Defina Disparo da tag como “Uma vez por evento”, ou “Uma vez por página” se a conversão depender da página.",fn:c=>c.live.filter(t=>CONV(t)&&t.tagFiringOption==="UNLIMITED").map(t=>t.name)},
+{s:"alto",c:"Conversões",t:"Conversão do Google Ads sem Conversion Linker",w:"Sem o Conversion Linker, o gclid não é guardado em primeiro nível e parte das conversões deixa de ser atribuída ao anúncio.",f:"Crie a tag Conversion Linker e dispare em todas as páginas (ou após o consentimento).",fn:c=>{const a=c.live.filter(t=>t.type==="awct");return a.length&&!c.tags.some(t=>t.type==="gclidw")?["Há "+a.length+" tag(s) de conversão e nenhum Conversion Linker"]:[]}},
+{s:"alto",c:"Dados",t:"Código do GA4 colado em Custom HTML",w:"Um gtag.js dentro do GTM, somado a uma tag nativa do GA4, duplica a coleta e dificulta o diagnóstico.",f:"Use a tag nativa do Google e remova o script manual.",fn:c=>c.tags.filter(t=>/googletagmanager\.com\/gtag\/js|gtag\(\s*['"]config/.test(html(t))).map(t=>t.name)},
+{s:"alto",c:"Dados",t:"Gatilho de clique sem nenhuma condição",w:"Um gatilho que dispara em qualquer clique ou link gera eventos falsos e infla as métricas de interação.",f:"Adicione condições, como Click URL contém wa.me ou Click Classes igual ao botão desejado.",fn:c=>c.trg.filter(x=>/^(CLICK|LINK_CLICK)$/.test(x.type)&&!(x.filter||[]).length&&!(x.autoEventFilter||[]).length).map(x=>x.name)},
+{s:"alto",c:"Privacidade",t:"Possível dado pessoal enviado em eventos do GA4",w:"E-mail, telefone, CPF ou nome em parâmetros de evento violam os termos do Google Analytics e a LGPD.",f:"Remova esses parâmetros do GA4. Para anúncios, use conversões otimizadas com hash e consentimento.",fn:c=>c.tags.filter(t=>t.type==="gaawe"&&/e-?mail|cpf|phone|telefone|celular|\bnome\b/i.test(JSON.stringify(t.parameter||[]))).map(t=>t.name)},
+{s:"alto",c:"Segurança",t:"Custom HTML com código de risco",w:"document.write, eval e new Function podem bloquear a página, quebrar sob política de segurança de conteúdo e abrir brecha para injeção de código.",f:"Troque por um template oficial ou reescreva sem esses recursos.",fn:c=>c.tags.filter(t=>/document\.write\(|\beval\(|new Function\(/.test(html(t))).map(t=>t.name)},
+{s:"alto",c:"Higiene",t:"Tags ativas sem gatilho",w:"Essas tags nunca disparam. Normalmente são restos de uma implementação antiga ou uma configuração que ficou pela metade.",f:"Associe um gatilho se a tag deve rodar, ou exclua.",fn:c=>{const su=new Set(c.tags.flatMap(t=>[...(t.setupTag||[]),...(t.teardownTag||[])].map(x=>x.tagName)));return c.live.filter(t=>!(t.firingTriggerId||[]).length&&!su.has(t.name)).map(t=>t.name)}},
+{s:"medio",c:"Privacidade",t:"Pixels de terceiros sem checagem de consentimento",w:"Tags Custom HTML e de imagem não respeitam o Consent Mode sozinhas. Sem configuração adicional, disparam mesmo com a recusa do visitante.",f:"Em Configurações avançadas → Configurações de consentimento, exija ao menos ad_storage ou analytics_storage.",fn:c=>c.live.filter(t=>(t.type==="html"||t.type==="img")&&(!t.consentSettings||t.consentSettings.consentStatus==="NOT_SET")).map(t=>t.name)},
+{s:"medio",c:"Dados",t:"Nome de evento do GA4 fora do padrão recomendado",w:"Nomes com espaço, maiúsculas ou acento criam eventos separados no GA4 (Clique e clique são diferentes) e passam de 40 caracteres.",f:"Use snake_case em minúsculas, com até 40 caracteres, por exemplo whatsapp_click.",fn:c=>c.tags.filter(t=>t.type==="gaawe").map(t=>p(t,"eventName")).filter(e=>e&&!e.startsWith("{{")&&(/[^a-z0-9_]/.test(e)||e.length>40))},
+{s:"medio",c:"Conversões",t:"Gatilho de formulário dispara sem validação",w:"Com a validação desligada, a conversão conta envios com erro de preenchimento e gera leads que não existem.",f:"Ative “Verificar validação” no gatilho ou use um evento do dataLayer enviado pelo site após o sucesso.",fn:c=>c.trg.filter(x=>x.type==="FORM_SUBMISSION"&&p(x,"checkValidation")==="false").map(x=>x.name)},
+{s:"medio",c:"Higiene",t:"Gatilhos que nenhuma tag usa",w:"Gatilhos órfãos confundem quem assume o container e escondem o que realmente está ativo.",f:"Exclua depois de confirmar que não são usados em grupos de gatilhos.",fn:c=>{const u=new Set(c.tags.flatMap(t=>[...(t.firingTriggerId||[]),...(t.blockingTriggerId||[])]));return c.trg.filter(x=>!u.has(x.triggerId)&&!c.trg.some(o=>o!==x&&JSON.stringify(o.parameter||"").includes('"'+x.triggerId+'"'))).map(x=>x.name)}},
+{s:"medio",c:"Dados",t:"ID de medição repetido à mão em várias tags",w:"O mesmo ID digitado em cada tag aumenta a chance de erro numa troca de propriedade ou ambiente de teste.",f:"Crie uma variável do tipo Constante com o ID e use-a em todas as tags.",fn:c=>{const a=c.live.filter(t=>/^G-[A-Z0-9]+$/.test(p(t,"measurementId")||p(t,"measurementIdOverride")||""));return a.length>=2?a.map(t=>t.name):[]}},
+{s:"baixo",c:"Higiene",t:"Variáveis que ninguém usa",w:"Variáveis sem uso aumentam o tamanho do container e dificultam a manutenção.",f:"Exclua as que não aparecem em nenhuma tag, gatilho ou outra variável.",fn:c=>{const S=JSON.stringify([c.tags,c.trg,c.tpl]),vs=c.vars.map(v=>JSON.stringify(v));return c.vars.filter((v,i)=>{const r="{{"+v.name+"}}";return !S.includes(r)&&!vs.some((s,j)=>j!==i&&s.includes(r))}).map(v=>v.name)}},
+{s:"baixo",c:"Dados",t:"Eventos duplicados com os mesmos gatilhos",w:"Duas tags enviando o mesmo evento no mesmo momento contam a ação duas vezes.",f:"Mantenha uma e exclua a outra.",fn:c=>{const g={};c.live.filter(t=>t.type==="gaawe").forEach(t=>{const k=(p(t,"eventName")||"?")+"|"+(t.firingTriggerId||[]).slice().sort()+"|"+(p(t,"measurementIdOverride")||"");(g[k]=g[k]||[]).push(t.name)});return Object.values(g).filter(a=>a.length>1).map(a=>a.join(" = "))}},
+{s:"baixo",c:"Higiene",t:"Tags pausadas",w:"Tags pausadas há muito tempo viram ruído. Se ninguém lembra para que servem, ninguém sabe se pode apagar.",f:"Exclua o que for obsoleto e documente o que ficou pausado de propósito.",fn:c=>c.tags.filter(t=>t.paused).map(t=>t.name)},
+{s:"baixo",c:"Higiene",t:"Nomes genéricos ou de cópia",w:"Nomes como Tag 1 ou (cópia) não dizem o que a peça faz.",f:"Adote um padrão como Plataforma - Tipo - Detalhe, por exemplo GA4 - Evento - generate_lead.",fn:c=>[...c.tags,...c.trg,...c.vars].filter(x=>GEN.test((x.name||"").trim())).map(x=>x.name)},
+{s:"baixo",c:"Higiene",t:"Sem padrão consistente de nomenclatura",w:"Quando cada tag segue um estilo, buscar e auditar fica lento.",f:"Escolha um separador e uma ordem de campos e renomeie em lote.",fn:c=>{if(c.tags.length<8)return[];const m=Math.max(...[" - "," | ","_"," – ",": "].map(s=>c.tags.filter(t=>t.name.includes(s)).length));return m/c.tags.length<.6?["Só "+m+" de "+c.tags.length+" tags seguem o mesmo separador"]:[]}},
+{s:"baixo",c:"Higiene",t:"Container grande sem pastas",w:"Sem pastas, a lista de tags vira uma lista única difícil de navegar.",f:"Agrupe por plataforma (GA4, Ads, Meta) ou por jornada.",fn:c=>c.tags.length>=15&&!c.folders.length?[c.tags.length+" tags e nenhuma pasta"]:[]},
+{s:"baixo",c:"Segurança",t:"Pixel da Meta instalado por Custom HTML",w:"Funciona, mas não tem checagem nativa de consentimento e dificulta o envio de eventos pela Conversions API.",f:"Use o template da galeria e avalie a Conversions API pelo container server-side.",fn:c=>c.tags.filter(t=>/fbq\(\s*['"]init/.test(html(t))).map(t=>t.name)},
+{s:"baixo",c:"Segurança",t:"Muitas tags disparando em todas as páginas",w:"Cada tag extra pesa no carregamento e pode prejudicar o desempenho.",f:"Restrinja por página ou por evento quando possível.",fn:c=>{const a=c.live.filter(t=>(t.firingTriggerId||[]).includes(ALLP));return a.length>12?[a.length+" tags no gatilho All Pages"]:[]}}
+];
+
+function audit(raw){
+  const j=JSON.parse(raw),cv=j?.containerVersion||j;
+  if(!cv || ["tag","trigger","variable","folder","customTemplate"].some(k=>k in Object(cv)&&(!Array.isArray(cv[k])||cv[k].some(x=>!x||typeof x!=="object"||Array.isArray(x)))))throw Error("Estrutura inválida. Use o JSON exportado pelo GTM.");
+  if(cv.usageContext?.includes("SERVER")||cv.container?.usageContext?.length&&!cv.container.usageContext.includes("WEB"))throw Error("Esta versão analisa apenas containers Web.");
+  if(!cv.tag?.length&&!cv.trigger?.length&&!cv.variable?.length)throw Error("Nenhuma tag, gatilho ou variável para avaliar. Confira a exportação.");
+  if(!cv.tag&&!cv.trigger&&!cv.variable)throw new Error("Este JSON não parece um container do GTM. Exporte pelo menu Administrador → Exportar contêiner.");
+  const c={tags:cv.tag||[],trg:cv.trigger||[],vars:cv.variable||[],folders:cv.folder||[],tpl:cv.customTemplate||[],cv};
+  c.live=c.tags.filter(t=>!t.paused);
+  const F=[];
+  RULES.forEach(r=>{const items=r.fn(c);if(items.length)F.push({...r,items})});
+  const o={critico:0,alto:1,medio:2,baixo:3};
+  F.sort((a,b)=>o[a.s]-o[b.s]||b.items.length-a.items.length);
+  let d=0;F.forEach(f=>{const w=SEV[f.s].w;d+=w+Math.min(f.items.length-1,4)*w*.2});
+  return{c,F,score:Math.round(100*Math.exp(-d/55)),total:RULES.length};
+}
+
+let R=null,flt=null;
+function render(){
+  const{c,F,score,total}=R,g=score>=85?["Saudável","--ok","Poucos ajustes pendentes."]:score>=65?["Atenção","--med","Há problemas que já afetam a qualidade dos dados."]:["Crítico","--crit","Há falhas sérias que distorcem dados ou expõem o cliente."];
+  const cnt=k=>F.filter(f=>f.s===k).length,C=2*Math.PI*75;
+  const vis=F.filter(f=>!flt||f.s===flt);
+  const side=c.cv.usageContext&&c.cv.usageContext.includes("SERVER")?"Server":"Web";
+  $("#res").hidden=false;
+  $("#res").innerHTML=`<p class="pm" id="pm"></p>
+  <div class="sum"><div class="ring"><svg width="176" height="176" viewBox="0 0 176 176" role="img" aria-label="Nota ${score} de 100"><circle class="bg" cx="88" cy="88" r="75"/><circle class="fg" id="fg" cx="88" cy="88" r="75" stroke="var(${g[1]})" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="n"><b>${score}</b><span>de 100</span></div></div>
+  <div><h2 style="color:var(${g[1]})">${g[0]}</h2><p>${g[2]} ${F.length?`${F.length} de ${total} verificações apontaram algo.`:`Nenhuma das ${total} verificações apontou problemas.`}</p>
+  <div class="inv"><span><b>${c.tags.length}</b>tags</span><span><b>${c.trg.length}</b>gatilhos</span><span><b>${c.vars.length}</b>variáveis</span><span><b>${c.folders.length}</b>pastas</span><span>Container ${side}</span></div>
+  <div class="meta"><input id="cli" placeholder="Nome do cliente" aria-label="Nome do cliente"><input id="age" placeholder="Nome da agência" aria-label="Nome da agência"></div>
+  <div class="btns"><button class="btn" id="cp">Copiar resumo em texto</button></div></div></div>
+  <div class="filters"><button class="chip" aria-pressed="${!flt}" data-k="">Todos (${F.length})</button>${Object.keys(SEV).map(k=>`<button class="chip" aria-pressed="${flt===k}" data-k="${k}">${SEV[k].l} (${cnt(k)})</button>`).join("")}</div>
+  ${vis.length?vis.map((f,i)=>`<details class="f" style="--c:var(${SEV[f.s].v})"${i<2&&!flt?" open":""}><summary><span class="tag">${SEV[f.s].l}</span><span class="ttl">${esc(f.t)}</span><span class="cnt">${f.c} · ${f.items.length} ${f.items.length>1?"itens":"item"}</span></summary><div class="bd"><h4>Por que importa</h4><p>${esc(f.w)}</p><h4>Como corrigir</h4><p>${esc(f.f)}</p><h4>Onde</h4><ul>${f.items.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}${f.items.length>10?`<li>e mais ${f.items.length-10}</li>`:""}</ul></div></details>`).join(""):`<div class="ok">Nada encontrado neste filtro.</div>`}
+  `;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$("#fg")&&($("#fg").style.strokeDashoffset=C*(1-score/100))}));
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{flt=b.dataset.k||null;render()});
+  const hd=()=>{$("#pm").textContent=(($("#age").value||"")+" "+($("#cli").value?"· Auditoria de GTM: "+$("#cli").value:"· Auditoria de GTM")).trim()+" · "+new Date().toLocaleDateString("pt-BR")};
+  $("#cli").oninput=$("#age").oninput=hd;hd();
+  $("#cp").onclick=()=>{const t=`Auditoria de GTM${$("#cli").value?" – "+$("#cli").value:""}\nNota: ${score}/100 (${g[0]})\n${c.tags.length} tags, ${c.trg.length} gatilhos, ${c.vars.length} variáveis\n\n`+F.map(f=>`[${SEV[f.s].l}] ${f.t} (${f.items.length})\n  Correção: ${f.f}`).join("\n\n");const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>ok=1,()=>0);$("#cp").textContent=ok?"Resumo copiado":"Selecione e copie manualmente";};
+}
+function run(raw){
+  $("#err").textContent="";R=null;$("#res").replaceChildren();
+  try{R=audit(raw);flt=null;render();$("#res").scrollIntoView({behavior:"smooth",block:"start"})}
+  catch(e){$("#res").hidden=true;$("#err").textContent=e instanceof SyntaxError?"Não consegui ler o arquivo: ele não é um JSON válido. Exporte de novo pelo GTM.":e.message}
+}
+const rd=f=>{const r=new FileReader();r.onload=()=>run(r.result);r.readAsText(f)};
+$("#pick").onclick=()=>$("#file").click();
+$("#file").onchange=e=>e.target.files[0]&&rd(e.target.files[0]);
+$("#go").onclick=()=>run($("#ta").value);
+const dz=$("#drop");
+["dragenter","dragover"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove("over")}));
+dz.addEventListener("drop",e=>e.dataTransfer.files[0]&&rd(e.dataTransfer.files[0]));
+
+const P=(k,v)=>({type:"TEMPLATE",key:k,value:v});
+$("#demo").onclick=()=>{
+  const T=(id,name,type,par,extra)=>({tagId:""+id,name,type,parameter:par,firingTriggerId:["2147479553"],tagFiringOption:"ONCE_PER_EVENT",consentSettings:{consentStatus:"NOT_SET"},...extra});
+  const x={exportFormatVersion:2,containerVersion:{usageContext:["WEB"],tag:[
+    T(1,"GA4 - Config","gaawc",[P("measurementId","G-AAAA111111")]),
+    T(2,"GA4 - Config (cópia)","gaawc",[P("measurementId","G-AAAA111111")]),
+    T(3,"UA - Pageview","ua",[]),
+    T(4,"GA4 - Evento - generate_lead","gaawe",[P("eventName","generate_lead"),P("measurementIdOverride","G-AAAA111111"),P("user_email","{{DLV - email}}")],{firingTriggerId:["5"],tagFiringOption:"UNLIMITED"}),
+    T(5,"Ads - Conversão Lead","awct",[P("conversionId","123456789")]),
+    T(6,"Pixel Facebook","html",[P("html","<script>fbq('init','123');fbq('track','PageView');<\/script>")]),
+    T(7,"Script antigo","html",[P("html","<script>document.write('<img src=x>')<\/script>")],{firingTriggerId:["2147479553"]}),
+    T(8,"Clique WhatsApp","gaawe",[P("eventName","Clique WhatsApp"),P("measurementIdOverride","G-AAAA111111")],{firingTriggerId:["7"]}),
+    T(9,"Tag 1","html",[P("html","<script><\/script>")],{firingTriggerId:[]}),
+    T(10,"Hotjar","html",[P("html","<script><\/script>")],{paused:true})
+  ],trigger:[{triggerId:"5",name:"Envio de formulário",type:"FORM_SUBMISSION",parameter:[P("checkValidation","false")]},{triggerId:"7",name:"Qualquer clique",type:"CLICK"},{triggerId:"9",name:"Evento antigo",type:"CUSTOM_EVENT"}],variable:[{variableId:"1",name:"DLV - email",type:"v"},{variableId:"2",name:"Const - ID antigo",type:"c"}]}};
+  run(JSON.stringify(x));
+};
+
+/* ===== Camada paga: resumo, marca da agência, download e liberação ===== */
+const CFG={price:"R$ 39",pay:"",wa:"",api:"",hashes:[]};
+let UNL=false,CODE="",LOGO="",AI={r:null,t:""};
+const cl=window.claude&&claude.use?n=>claude.use(n).catch(()=>null):()=>Promise.resolve(null);
+const dlP=cl("downloads"),smP=cl("sample");
+const apiSum=async s=>{const r=await fetch(CFG.api+"/summary",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:CODE,p1:s.p1,p2:s.p2,steps:s.steps})});if(!r.ok)throw new Error("api");return r.json()};
+const sha=async v=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v.trim())))].map(b=>b.toString(16).padStart(2,"0")).join("");
+function summ(){
+  const{c,F,score}=R,k=($("#cli")||{}).value||"",who=k?"O container de "+k:"O container analisado";
+  const g=score>=85?"saudável":score>=65?"em atenção":"em estado crítico";
+  const n=x=>F.filter(f=>f.s===x).length;
+  const parts=[["crítico","críticos"],["alto","altos"],["medio","médios"],["baixo","baixos"]].map(([x,l])=>n(x)?n(x)+" "+l:"").filter(Boolean).join(", ");
+  const p1=`${who} recebeu nota ${score}/100 e está ${g}. Foram analisados ${c.tags.length} tags, ${c.trg.length} gatilhos e ${c.vars.length} variáveis`+(F.length?`, com ${F.length} pontos de atenção (${parts}).`:", sem pontos de atenção nas verificações atuais.");
+  let p2=F.length?"Os pontos que mais afetam a confiabilidade dos dados: "+F.slice(0,3).map(f=>f.t).join("; ")+".":"Recomenda-se repetir a auditoria a cada publicação relevante.";
+  if(F.some(f=>f.c==="Privacidade"))p2+=" Há pendências de privacidade que merecem validação com o responsável jurídico do cliente.";
+  const steps=F.filter(f=>f.s!=="baixo").slice(0,5).map(f=>f.f);
+  return{p1,p2,steps:steps.length?steps:["Manter uma auditoria periódica e validar as mudanças no Tag Assistant."]};
+}
+function reportHTML(){
+  const{F,score}=R,s=summ(),ag=esc($("#age").value||""),k=esc($("#cli").value||""),col={critico:"#C4122F",alto:"#C2500A",medio:"#8A6700",baixo:"#4E5F88"};
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Auditoria de GTM</title><style>body{font:15px/1.55 system-ui,sans-serif;max-width:800px;margin:0 auto;padding:32px 20px;color:#0F1B33}h1{font-size:26px}.s{font-size:44px;font-weight:700;margin:0}.f{border-left:5px solid #ccc;padding:2px 0 2px 14px;margin:18px 0;break-inside:avoid}li{color:#445}img{max-height:56px}</style></head><body>${LOGO?`<img src="${esc(LOGO)}" alt="">`:""}<p><b>${ag}</b> · ${new Date().toLocaleDateString("pt-BR")}</p><h1>Auditoria de Google Tag Manager${k?" – "+k:""}</h1><p class="s">${score}/100</p><h2>Resumo executivo</h2>${AI.r===R?`<p>${esc(AI.t)}</p>`:`<p>${esc(s.p1)}</p><p>${esc(s.p2)}</p>`}<h2>Próximos passos</h2><ol>${s.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><h2>Detalhamento</h2>${F.map(f=>`<div class="f" style="border-color:${col[f.s]}"><small style="color:${col[f.s]}"><b>${SEV[f.s].l}</b> · ${f.c}</small><h3>${esc(f.t)}</h3><p>${esc(f.w)}</p><p><b>Como corrigir:</b> ${esc(f.f)}</p><ul>${f.items.slice(0,15).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</body></html>`;
+}
+function extra(){
+  const{F}=R,top=new Set(F.slice(0,3).map(f=>f.t)),box=document.createElement("section");
+  if(UNL){
+    box.className="xs";
+    box.innerHTML=`<div class="xh">${LOGO?`<img class="lg" src="${esc(LOGO)}" alt="">`:""}<div><b id="xn"></b><br><span>Relatório de auditoria de GTM · ${new Date().toLocaleDateString("pt-BR")}</span></div></div><h3>Resumo executivo</h3><div id="xt"></div><h4>Próximos passos</h4><ol>${summ().steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="btns noprint" style="margin-top:14px"><label class="btn">Logo da agência<input type="file" id="lg" accept="image/png,image/jpeg,image/svg+xml" hidden></label><button class="btn" id="dl">Baixar relatório (HTML)</button><button class="btn" id="pr">Salvar em PDF</button><button class="btn" id="ai" hidden>Reescrever com IA</button></div>`;
+    const fill=()=>{$("#xn").textContent=$("#age").value||"Sua agência";if(AI.r===R)$("#xt").textContent=AI.t;else{const s=summ();$("#xt").innerHTML=`<p>${esc(s.p1)}</p><p>${esc(s.p2)}</p>`}};
+    document.querySelector(".sum").after(box);fill();
+    ["#age","#cli"].forEach(q=>$(q).addEventListener("input",fill));
+    $("#lg").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{LOGO=r.result;render()};r.readAsDataURL(f)};
+    
+    if(CFG.api)$("#ai").hidden=false;else smP.then(d=>{if(d&&$("#ai"))$("#ai").hidden=false});
+    $("#pr").onclick=()=>window.print();$("#dl").onclick=async()=>{const d=await dlP,b=new Blob([reportHTML()],{type:"text/html"});if(d){try{await d.save({filename:"auditoria-gtm.html",data:b})}catch(e){}}else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="auditoria-gtm.html";a.click()}};
+    $("#ai").onclick=async()=>{const sm=CFG.api?null:await smP,b=$("#ai");b.disabled=true;b.textContent="Gerando...";try{const s=summ(),r=CFG.api?await apiSum(s):await sm("Reescreva em português do Brasil, em tom profissional e claro para um cliente não técnico, em até 120 palavras e sem inventar fatos, este resumo de uma auditoria de Google Tag Manager. Resumo: "+s.p1+" "+s.p2+" Passos: "+s.steps.join(" | "),{modelTier:"quick"});AI={r:R,t:r.text};$("#xt").textContent=r.text;b.textContent="Reescrever de novo"}catch(e){b.textContent="Não foi possível gerar agora"}b.disabled=false};
+  }else{
+    box.className="xs lock";
+    box.innerHTML=`<h3>Relatório completo para entregar ao cliente</h3><p>Resumo executivo, próximos passos priorizados, detalhes dos ${F.length} achados, logo da sua agência e arquivo para enviar. Grátis: a nota e os 3 achados mais graves.</p><div class="btns"><a class="btn pri" target="_blank" rel="noopener" href="${esc(CFG.pay||CFG.wa)}">Liberar por ${CFG.price}</a></div><div class="cd"><input id="cod" placeholder="Já tem um código?" aria-label="Código de acesso"><button class="btn" id="ok">Aplicar</button></div><div class="err" id="ce"></div>`;
+    document.querySelector(".sum").after(box);
+    document.querySelectorAll(".f").forEach(d=>{if(top.has(d.querySelector(".ttl").textContent))return;d.open=false;d.classList.add("lk");d.querySelector(".bd").innerHTML="<p>Disponível no relatório completo.</p>";d.querySelector("summary").addEventListener("click",e=>e.preventDefault())});
+    if(!CFG.api||!(CFG.pay||CFG.wa)){
+      box.textContent=F.length>3?"Prévia gratuita · Detalhes dos três achados prioritários. O relatório completo ainda não está disponível.":"Prévia gratuita · Todos os achados desta análise estão disponíveis.";
+      return;
+    }
+    $("#ok").onclick=async()=>{const v=$("#cod").value.trim();try{let ok;if(CFG.api){const r=await fetch(CFG.api+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:v})});ok=r.ok&&(await r.json()).ok}else ok=CFG.hashes.includes(await sha(v));if(ok){UNL=true;CODE=v;render()}else $("#ce").textContent="Código inválido ou expirado. Confira e tente de novo."}catch(e){$("#ce").textContent="Não foi possível validar agora. Tente de novo em instantes."}};
+  }
+}
+const _r=render;
+render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra()};
+</script>
+</body>
+</html>
