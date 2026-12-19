@@ -901,6 +901,22 @@ function installationReview(s,local){
  if(!sources.length)return {info:["Leitura das instalações indisponível. Atualize a análise."],alerts};
  info.push(legacy.length?"Código legado · "+legacy.join(" / "):"UA e Analytics clássico · sem indício nas fontes lidas");
  if(legacy.length)alerts.push(["Revisar código legado",legacy.join(" / "),"Confira dependências e a cobertura do GA4. Desative referências obsoletas em uma versão de teste e valide as conversões antes de publicar."]);
+ const routes=new Map();
+ for(const [origin,i] of sources){
+  for(const [role,ids] of [["Configuração",i.configs],["Carregador",i.loaders],["Conversão Ads",i.actions]]){
+   for(const id of ids){
+    if(!routes.has(id))routes.set(id,new Map());
+    const roles=routes.get(id);
+    if(!roles.has(role))roles.set(role,[]);
+    roles.get(role).push(origin);
+   }
+  }
+ }
+ const paths=Array.from(routes,([id,roles])=>{
+  const repeated=[...roles.values()].some(list=>list.length>1);
+  const note=repeated?"Referência repetida. Confira quantos eventos uma única ação gera.":roles.size>1?"Carregar e configurar são etapas distintas.":"Uma referência nas fontes lidas.";
+  return [id,...Array.from(roles,([role,list])=>role+" · "+count(list)),note];
+ }).sort((a,b)=>Number(b.at(-1).startsWith("Referência"))-Number(a.at(-1).startsWith("Referência")));
  const installs=new Map(),actions=new Map();
  for(const [key,i] of sources){
   if(key==="HTML")info.push("gtag.js ou config no HTML · "+(i.gtag?"indício encontrado":"sem indício"));
@@ -922,7 +938,7 @@ function installationReview(s,local){
  }
  if(incomplete)info.push(local?"Escopo parcial · o arquivo local não consulta containers externos.":"Escopo parcial · nem todos os containers puderam ser verificados.");
  if(!alerts.length)info.push("Sem repetição explícita nas configurações lidas. Scripts externos e IDs dinâmicos podem ficar fora da análise.");
- return {info,alerts};
+ return {info,alerts,paths};
 }
 
 function prepareHandoff(text){
@@ -991,15 +1007,19 @@ function presentSite(url,s,local){
  const channelText=visibleChannels.length?"Pontos de contato identificados: "+visibleChannels.join(", ")+".":"A leitura não identificou links diretos de WhatsApp, telefone ou formulário. Esses recursos podem aparecer após uma interação.";
  const simple=`<div class="overview"><b>${summaryTitle}</b><p>${channelText}</p><p>${simpleScope} A análise não simulou contatos nem confirmou o envio de dados.</p></div><div class="priorities">${topics.map(([heading,why,how],i)=>`<article><span class="number">0${i+1}</span><div><h3>${esc(heading)}</h3><p>${esc(why)}</p><div><b>O que pedir</b> · ${esc(how)}</div></div></article>`).join("")}</div><div class="return"><b>Como saber se foi resolvido?</b><p>Peça um registro do teste com a data, a ação realizada, o resultado esperado e o que apareceu na plataforma. Se houver diferença, combine uma correção e um novo teste.</p></div>`;
  const glossary='<details class="gloss"><summary>Entenda os termos do relatório</summary><p><b>Tag</b> é um código que mede uma ação. O <b>GTM</b> organiza essas tags. O <b>GA4</b> mostra o comportamento dos visitantes. O <b>Google Ads</b> pode usar as ações registradas para avaliar campanhas.</p><p><b>Conversão</b> é uma ação escolhida como resultado, como um pedido confirmado. <b>Disparo</b> é a execução de uma tag e não comprova, por si só, uma venda.</p></details>';
- const title=`<h2>Detalhes para o especialista</h2><p><b>${esc(scope)}</b></p>${sourceLines.map(line=>"<p>"+esc(line)+"</p>").join("")}<h3>Código legado e sobreposição</h3><ul>${review.info.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul><p>${limit}</p>`;
+ const paths=review.paths||[];
+ const routeTitle="Onde cada código aparece";
+ const routeHelp="HTML indica o código da página, que pode vir de um plugin. GTM indica o contêiner consultado. O símbolo × conta referências no código. Para confirmar duplicidade, compare a mesma ação, evento e destino no Tag Assistant.";
+ const routeView=paths.length?`<h3>${routeTitle}</h3><p>${routeHelp}</p>${paths.map(([id,...lines])=>'<p style="break-inside:avoid;overflow-wrap:anywhere;border-left:3px solid #7298da;padding-left:12px"><b>'+esc(id)+'</b><br>'+lines.map(x=>esc(x)).join("<br>")+'</p>').join("")}`:"";
+ const title=`<h2>Detalhes para o especialista</h2><p><b>${esc(scope)}</b></p>${sourceLines.map(line=>"<p>"+esc(line)+"</p>").join("")}${routeView}<h3>Código legado e sobreposição</h3><ul>${review.info.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul><p>${limit}</p>`;
  const signals=`<h3>Sinais encontrados · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não visto na análise"}</span></div>`).join("")}</div>`;
  const inventory=found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(" · ")||"Nenhuma referência entre os sinais pesquisados.";
  const panel=()=>siteBoard(s,review,local||ok.length<s.gtm.length,$("#siteGoal").value);
- const request=()=>["Olá! Pode validar a medição desta página?",name,describeGoal(),panel().first,date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
+ const request=()=>["Olá! Pode validar a medição desta página?",name,describeGoal(),panel().first,date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,...(paths.length?[routeTitle,routeHelp,...paths.map(row=>row.join("\n"))]:[]),limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
  const box=$("#webResult");box.hidden=false;
  box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
   <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
- <div id="webBoard"></div><div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView">${simple}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
+ <div id="webBoard"></div><div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView">${simple}${routeView?`<details class="gloss"><summary>Onde cada código aparece</summary>${routeView.slice(routeView.indexOf("</h3>")+5)}</details>`:""}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
  <p class="formatNote">O PDF inclui o resumo e a análise técnica. Para encaminhar uma mensagem, use “Pedir validação técnica”.</p>
  <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
  <div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
