@@ -1,5 +1,5 @@
 // Configure apenas dados públicos. Mantenha vazio para usar somente o modo local.
-const configGTM={url:"",publishableKey:""};
+const configGTM={url:"https://omskzselhlogliitkigp.supabase.co",publishableKey:"sb_publishable_YlVSCOtFzjecMYT9mP2FTw_kuuYygyI"};
 if(configGTM.url && configGTM.publishableKey.startsWith("sb_publishable_")){
  const sdk=document.createElement("script");
  sdk.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
