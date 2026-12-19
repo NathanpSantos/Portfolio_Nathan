@@ -164,13 +164,51 @@ nav svg{width:19px;height:19px}
 #steps input:checked+span b{text-decoration:line-through;color:var(--ok)}
 #advisor [hidden]{display:none!important}
 @media print{#paper li{break-inside:avoid;margin-bottom:5px}#paper h3{break-after:avoid}}
+#modes{display:flex;gap:4px;background:var(--sf);border:1px solid var(--line);width:fit-content;padding:4px;border-radius:13px;max-width:100%}
+#modes button{font:inherit;font-size:14px;font-weight:650;padding:10px 14px;cursor:pointer;border:0;color:var(--mut);background:transparent;border-radius:9px}
+#modes button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#siteForm{text-align:left;border-style:solid}
+#siteForm a{color:var(--acc)}
+#siteForm label{font-size:16px;font-weight:650}
+#site{display:block;margin:12px 0;width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--sf);font:inherit}
+#siteForm .how{margin-top:14px;font-size:13px}
+#siteFile{max-width:100%}
+#webState{font-size:14px;margin-top:10px}
+#webResult:focus{outline:none}
+#webResult article{border-top:1px solid var(--line);padding:16px 0}
+#webResult li{margin-bottom:12px}
+#webResult h3{margin:6px 0}
+#webResult .signals div{background:var(--bg);padding:14px;border-radius:10px}
+#webResult .signals span{color:var(--mut)}
+#webResult .signals .hit{color:var(--ok)}
+#webResult textarea{min-height:170px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main id="new">
 <aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
 <header class="brand"><strong class="smallmark">TagAudit</strong><span class="eyebrow" style="margin:0">MKTek</span><a href="#cloud"><img hidden id="avatar" referrerpolicy="no-referrer" alt=""><span id="who">Minha conta</span></a></header>
-<section class="hero"><div><div class="eyebrow">GOOGLE TAG MANAGER · WEB</div>
+<div id="modes" aria-label="Tipo de análise">
+<button type="button" id="urlMode" aria-pressed="true">Página por URL</button>
+<button type="button" id="jsonMode" aria-pressed="false">Container GTM</button>
+</div>
+<section id="web">
+<div class="hero"><div><div class="eyebrow">DIAGNÓSTICO PÚBLICO · BETA</div>
+<h1>O que a página do anunciante revela?</h1>
+<p class="lead">Identifique tags e pontos de contato antes de pedir acesso ao GTM. Leve para a reunião uma lista de testes e perguntas.</p></div>
+<form class="drop" id="siteForm">
+<label for="site">Endereço da página pública</label>
+<input type="text" inputmode="url" autocomplete="url" maxlength="1500" placeholder="www.empresa.com.br/oferta" id="site" required>
+<button class="btn pri" id="visit">Analisar página</button><button class="btn" id="sampleSite" type="button">Testar portfólio</button>
+<p class="how">Entre na <a href="#cloud">conta</a> para consultar outros sites. O servidor recebe o endereço HTTPS sem parâmetros e lê somente o HTML inicial. Use apenas páginas públicas.</p>
+<details class="paste" id="fileOption"><summary>Usar HTML salvo no computador</summary>
+<p>Abra a página, salve como HTML e selecione o arquivo. Esta análise ocorre no navegador, sem envio do conteúdo.</p>
+<input type="file" id="siteFile" accept=".html,.htm,text/html"></details>
+<div role="status" id="webState"></div></form></div>
+<section hidden id="webResult" class="coverage" tabindex="-1"></section>
+</section>
+<div id="containerPane" hidden><section class="hero"><div><div class="eyebrow">GOOGLE TAG MANAGER · WEB</div>
 <h1>Como está o rastreamento do seu site?</h1>
 <p class="lead">Veja a nota técnica em 25 verificações, explore seis áreas de rastreamento e salve as prioridades em PDF.</p>
 <div class="secure">✓ O arquivo fica no seu navegador</div></div>
@@ -191,7 +229,7 @@ nav svg{width:19px;height:19px}
 
 </section><section id="res" hidden aria-live="polite"></section>
 
-<section id="cloud" style="scroll-margin-top:18px"><p>Carregando acesso à conta…</p></section><section id="history" aria-labelledby="ht">
+</div><section id="cloud" style="scroll-margin-top:18px"><p>Carregando acesso à conta…</p></section><section id="history" aria-labelledby="ht">
 <div class="eyebrow">MKTek · DESEMPENHO</div>
 <div class="hrow"><h2 id="ht">Histórico de auditorias</h2><select id="projects" aria-label="Filtrar por projeto"></select></div>
 <div class="source"><button class="btn" id="localTab" aria-pressed="true">Neste navegador</button><button class="btn" hidden id="onlineTab" aria-pressed="false">Na nuvem</button></div><p id="scope">Os resumos ficam neste navegador até você excluí-los ou limpar os dados do site. Quem usa este perfil pode vê-los.</p>
@@ -576,5 +614,95 @@ $("#erase").onclick=()=>{if(confirm("Apagar permanentemente todas as auditorias 
 window.addEventListener("storage",e=>{if(!e.key||e.key===storageKey){refreshHistory();syncButton()}});
 refreshHistory();
 </script>
-<script src="./tag-account.js"></script></body>
+<script>
+function inspectPage(raw){
+ const html=raw.replace(/<!--[\s\S]*?-->/g,"");
+ const scripts=Array.from(html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi),m=>m[0]).join("\n");
+ const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi," ");
+ const links=(markup.match(/<a\s[^>]*>/gi)||[]).join("\n");
+ const codes=re=>[...new Set(scripts.match(re)||[])].slice(0,8);
+ const gtm=codes(/\bGTM-[A-Z0-9]{4,18}\b/g),ga=codes(/\bG-[A-Z0-9]{5,16}\b/g),ads=codes(/\bAW-\d{5,16}\b/g);
+ return {gtm,ga,ads,google:/googletagmanager\.com\/(gtm|gtag\/js)|\bgtag\s*\(/i.test(scripts),meta:/connect\.facebook\.net\/[^"']*?fbevents\.js|\bfbq\s*\(/i.test(scripts),tiktok:/analytics\.tiktok\.com\/i18n|\bttq\.load\s*\(/i.test(scripts),layer:/\bdataLayer\b/.test(scripts),consent:/['"]consent['"]\s*,\s*['"](?:default|update)['"]|ad_user_data|ad_personalization|cookiebot|onetrust|cookieyes/i.test(scripts),
+ wa:/href\s*=\s*["']?(?:https?:\/\/(?:wa\.me|(?:api\.|web\.)?whatsapp\.com)\/|whatsapp:)/i.test(links),
+ form:/<form\b/i.test(markup),phone:/href\s*=\s*["']?tel:/i.test(links),
+ lead:/['"](?:generate_lead|form_submit|Lead)['"]/.test(scripts),sale:/['"](?:purchase|Purchase)['"]/.test(scripts),
+ waEvent:/['"][\w-]*(?:whatsapp|wa_click)[\w-]*['"]/i.test(scripts)};
+}
+const publicDemo="https://nathanpsantos.github.io/Portfolio_Nathan/";
+let webController=null,job=0;
+function setMode(web){
+ $("#web").hidden=!web;$("#containerPane").hidden=web;
+ $("#urlMode").setAttribute("aria-pressed",web);
+ $("#jsonMode").setAttribute("aria-pressed",!web);
+ if(!web){webController?.abort();job++;webBusy(false);$("#webState").textContent=""}
+}
+$("#urlMode").onclick=()=>setMode(true);
+$("#jsonMode").onclick=()=>setMode(false);
+function webBusy(active){
+ $("#visit").disabled=$("#sampleSite").disabled=$("#site").disabled=$("#siteFile").disabled=active;
+ $("#visit").textContent=active?"Analisando…":"Analisar página";
+}
+function presentSite(url,s,local){
+ const groups=[
+ ["Google Tag Manager",s.gtm.join(", ")],["Google Analytics 4",s.ga.join(", ")],["Google Ads",s.ads.join(", ")],["Carregador Google",s.google],["Meta Pixel",s.meta],["TikTok Pixel",s.tiktok],["dataLayer",s.layer],["Consentimento",s.consent],["Link de WhatsApp",s.wa],["Formulário",s.form],["Telefone",s.phone],["Evento de lead",s.lead],["Evento de compra",s.sale],["Nome de evento WhatsApp",s.waEvent]];
+ const found=groups.filter(x=>x[1]),checks=[];
+ if(s.wa)checks.push(["Contato por WhatsApp",s.waEvent?"Há um link e uma referência a evento. Confirme se estão ligados.":"Há um link de WhatsApp. O HTML não mostra um evento específico para ele.","Teste cada botão no celular e no computador. Confira se cada clique gera um único evento e se a equipe distingue cliques de conversas iniciadas."]);
+ if(s.form)checks.push(["Formulário",s.lead?"Há uma referência a lead. Confira se corresponde ao formulário correto.":"Há formulário, mas o evento de lead pode estar em outro script.","Identifique se é busca, cadastro ou orçamento. Para captação, valide com autorização um envio inválido e um aceito. Apenas o aceito deve contar como lead."]);
+ if(s.phone)checks.push(["Ligações","Há link de telefone.","Compare os cliques com os registros de chamadas. Um toque no link não comprova uma ligação atendida."]);
+ if(s.sale)checks.push(["Compras","Há uma referência a compra.","Confira com a equipe se o ID da transação, o valor e a moeda batem com o pedido. Recarregar a confirmação não deve duplicá-lo."]);
+ if(s.gtm.length>1||s.ga.length>1)checks.push(["Destinos de medição","A página menciona mais de um identificador do mesmo tipo.","Mapeie a finalidade de cada destino e teste se um mesmo evento aparece em duplicidade antes de remover qualquer tag."]);
+ if(s.gtm.length||s.google||s.ga.length)checks.push(["Medição do Google",s.gtm.length&&!s.ga.length?"O GTM pode carregar o GA4 depois da abertura da página.":"O código contém referências do Google.","No Tag Assistant, confira os destinos e o número de visualizações por navegação. Peça acesso de leitura para confirmar a configuração."]);
+ else checks.push(["Medição da página","Nenhum carregador padrão do Google foi identificado.","Investigue carregamento dinâmico ou via servidor. Confirme com o anunciante qual plataforma mede a página antes de sugerir uma instalação."]);
+ if(s.meta||s.ads.length||s.tiktok)checks.push(["Atribuição das campanhas","Há referência a mídia paga.","Confira a conversão principal no gerenciador de eventos. Compare uma ação de teste com um registro no CRM e verifique duplicidade entre navegador e servidor."]);
+ checks.push(["Preferências de privacidade",s.consent?"O código contém sinais de consentimento.":"Os sinais pesquisados de consentimento não apareceram.","Em sessões separadas, compare o comportamento antes da escolha, após recusar e após aceitar. Esta leitura não comprova conformidade com a LGPD."]);
+ const date=new Date().toLocaleString("pt-BR"),name=local?"Arquivo local · "+url:url;
+ const limit="Leitura de uma página, sem executar scripts, clicar ou enviar formulários. Tags carregadas pelo GTM, por consentimento ou pelo servidor podem não aparecer. Os sinais não comprovam disparos.";
+ const pitch="Na análise inicial de "+(local?"sua página":name)+", "+(found.length?"encontrei referências a "+found.slice(0,4).map(x=>x[0]).join(", ")+".":"não identifiquei os sinais pesquisados no HTML.")+" Gostaria de validar com vocês um ponto: "+(s.wa?"vocês conseguem distinguir os cliques no WhatsApp das conversas que viram oportunidades?":s.form?"vocês conseguem distinguir tentativas de envio dos formulários recebidos com sucesso?":"qual ação representa uma conversão para a empresa e como ela é conferida?")+" Posso apresentar um roteiro de validação em 15 minutos?";
+ const details=checks.map(([title,why,how],i)=>`<article><h3>${i+1}. ${esc(title)}</h3><p>${esc(why)}</p><div>${esc(how)}</div></article>`).join("");
+ const title=`<div class="eyebrow">MKTek TagAudit · ${date}</div><h2>${esc(name)}</h2><p>${limit}</p>`;
+ const box=$("#webResult");box.hidden=false;
+ box.innerHTML=title+`<div class="btns"><button class="btn pri" id="webPdf">Salvar PDF</button><button class="btn" id="webCopy">Copiar abordagem</button><button class="btn" id="webClear">Limpar</button></div><h3>Sinais no HTML · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não identificado"}</span></div>`).join("")}</div><h2>Roteiro de validação</h2>${details}<h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><small id="copied" role="status"></small>`;
+ $("#pitch").value=pitch;
+ $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
+ $("#webPdf").onclick=()=>{$("#paper").innerHTML=title+"<h3>Referências encontradas</h3><p>"+(found.map(([k,v])=>k+(v===true?"":" ("+esc(v)+")")).join(" · ")||"Nenhuma entre as pesquisadas.")+"</p><h2>Roteiro de validação</h2>"+details;document.body.classList.add("preview");window.print()};
+ $("#webClear").onclick=()=>{box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
+ box.focus();box.scrollIntoView({block:"start"});
+}
+async function analyzeSite(input,file){
+ const num=++job,state=$("#webState");
+ $("#webResult").hidden=true;$("#webResult").replaceChildren();
+ webBusy(true);state.textContent="Verificando a página…";
+ const controller=webController=new AbortController(),timer=setTimeout(()=>controller.abort(),24000);
+ try{
+  if(file){
+   if(file.size>2200000)throw Error("size");
+   const raw=await file.text();if(!/<(?:html|body|head|script)\b/i.test(raw))throw Error("html");
+   if(num===job)presentSite(file.name,inspectPage(raw),true);
+  }else{
+   let u;try{u=new URL(input.includes("://")?input:"https://"+input)}catch{throw Error("url")}
+   if(!["https:","http:"].includes(u.protocol)||u.username||u.password||u.port||!u.hostname.includes("."))throw Error("url");
+   u.protocol="https:";u.hash="";u.search="";$("#site").value=u.href;
+   const headers={"Content-Type":"application/json"};
+   if(u.href!==publicDemo){
+    const storage=sessionStorage.getItem("mktek-gtm-session");const session=storage?JSON.parse(storage):null;if(!session?.access_token)throw Error("login");
+    headers.Authorization="Bearer "+session.access_token;
+   }
+   const res=await fetch("https://omskzselhlogliitkigp.supabase.co/functions/v1/tag-page",{method:"POST",headers,body:JSON.stringify({url:u.href}),signal:controller.signal,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
+   const data=await res.json();if(!res.ok||!data.signals)throw Error(data.error||"connection");
+   if(num===job)presentSite(data.url,data.signals,false);
+  }
+  if(num===job)state.textContent="";
+ }catch(e){if(num!==job)return;
+  state.textContent=({login:"Entre em Conta para analisar outra URL ou use o HTML salvo.",url:"Informe um endereço público válido, sem usuário, senha ou porta.",size:"O HTML excede o limite de 2,2 MB.",dns:"Não foi possível localizar um domínio público. Confira o endereço.",html:"Escolha um arquivo HTML válido.",wait:"Aguarde alguns segundos entre análises."})[e.message]||"Não foi possível ler a página. Tente o HTML salvo no computador.";
+  if(e.message==="login"){const a=document.createElement("a");a.href="#cloud";a.textContent=" Entrar";state.append(a)}
+  else $("#fileOption").open=true;
+ }finally{clearTimeout(timer);if(num===job)webBusy(false)}
+}
+$("#siteForm").onsubmit=e=>{e.preventDefault();analyzeSite($("#site").value.trim())};
+$("#sampleSite").onclick=()=>analyzeSite(publicDemo);
+$("#siteFile").onchange=e=>{const file=e.target.files[0];if(file)analyzeSite("",file);e.target.value=""};
+$('nav a[href="#res"]').onclick=e=>{e.preventDefault();const result=$("#web").hidden?$("#res"):$("#webResult");if(result.hidden){($("#web").hidden?$("#pick"):$("#site")).focus()}else result.scrollIntoView()};
+
+</script><script src="./tag-account.js"></script></body>
 </html>
+
