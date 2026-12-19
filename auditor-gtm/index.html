@@ -200,9 +200,56 @@ nav svg{width:19px;height:19px}
 #leadBox #removeLead{color:var(--crit)}
 @media(max-width:580px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{justify-content:center}#sales .stats{gap:5px}#sales .stats div{padding:7px;font-size:11px}}
 @media print{#sales,#leadBox{display:none!important}}
+.handoffBar{margin:0 0 16px}#webResult{padding:clamp(15px,3vw,34px)}
+.reporthead,.viewSwitch,.handoffBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reporthead{justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:14px}
+.reporthead b{color:var(--acc);letter-spacing:.045em}
+#webResult .address{font-size:14px;margin:4px 0 18px}
+.viewSwitch{display:grid;grid-template-columns:1.25fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:13px;margin-bottom:20px}
+.viewSwitch button{color:var(--mut);font:inherit;font-weight:650;font-size:14px;padding:11px 4px;background:transparent;border:1px solid transparent;border-radius:10px;cursor:pointer;height:100%}
+.viewSwitch button[aria-pressed=true]{background:var(--sf);border-color:var(--line);color:var(--acc);box-shadow:0 2px 5px #00112b0b}
+.overview,.return{background:color-mix(in srgb,var(--acc) 7%,var(--sf));padding:18px;border-radius:12px}
+#webResult .overview p,#webResult .return p{margin:4px 0 0}
+.priorities article{display:flex;gap:14px}
+#webResult .priorities article{padding:21px 0;font-size:15px}
+#webResult .priorities article:first-child{border:0}
+#webResult .priorities h3{margin-top:0}
+#webResult .priorities p{margin:5px 0 10px;font-size:15px}
+.priorities .number{white-space:nowrap;flex:none;font-weight:750;color:var(--acc);font-variant-numeric:tabular-nums}
+.gloss{margin:15px 0;padding:12px 0;border-bottom:1px solid var(--line)}
+.gloss summary{cursor:pointer;font-weight:600;color:var(--acc)}
+#handoff{width:min(670px,94vw);max-height:92dvh;color:var(--ink);background:var(--sf);border:1px solid var(--line);padding:clamp(16px,3vw,26px);border-radius:16px}
+#handoff::backdrop{background:#061429a8}
+#handoff h2{margin:0;font-size:20px}
+#handoff p,#webResult .formatNote{font-size:13px;color:var(--mut)}
+#brief{font:15px/1.55 system-ui;min-height:30vh;height:40dvh}
+#handoff .btn{font-size:14px}
+@media(max-width:560px){.handoffBar{gap:6px}.handoffBar button{width:100%;margin:0}.viewSwitch button{font-size:13px}.priorities article{gap:9px}}
+@page{size:A4;margin:16mm}
+@media print{
+ #handoff{display:none!important}
+ #paper{overflow-wrap:anywhere}
+ #paper .reporthead{padding-bottom:10px;border-bottom:2px solid #215abd;color:#164496;font-size:10pt}
+ #paper .technical{break-before:page;font-size:10pt}
+ #paper .number{color:#2455af;font-size:14pt}
+ #paper .overview,#paper .return{border:1px solid #b9c9df;padding:12px;margin:14px 0}
+ #paper .priorities article{padding:11px 0;line-height:1.45}
+ #paper h3{margin:7px 0 3px}
+ #paper article{margin-top:8px;padding-top:6px}
+ #paper .address{font-size:10pt;color:#345379}
+ #paper .technical h2{font-size:15pt}
+}
 </style>
 </head>
 <body>
+<dialog id="handoff" aria-labelledby="briefHeading">
+<form method="dialog"><div class="hrow"><h2 id="briefHeading">Pedir validação técnica</h2><button class="btn">Fechar</button></div></form>
+<p>Revise a mensagem e retire informações que não deseja compartilhar. O texto pode incluir a URL e os IDs das tags. As notas comerciais ficam de fora.</p>
+<label for="brief">Mensagem editável</label>
+<textarea id="brief" spellcheck="false"></textarea>
+<div class="hrow"><button class="btn pri" id="copyBrief">Copiar mensagem</button><button class="btn" id="nativeShare">Compartilhar…</button><button class="btn" id="briefFile">Baixar TXT</button></div>
+<p role="status" id="briefStatus"></p>
+</dialog>
 <main id="new">
 <aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18M12 10v5"/></svg>Prospecção</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
 <header class="brand"><strong class="smallmark">TagAudit</strong><span class="eyebrow" style="margin:0">MKTek</span><a href="#cloud"><img hidden id="avatar" referrerpolicy="no-referrer" alt=""><span id="who">Minha conta</span></a></header>
@@ -212,8 +259,8 @@ nav svg{width:19px;height:19px}
 </div>
 <section id="web">
 <div class="hero"><div><div class="eyebrow">DIAGNÓSTICO PÚBLICO · BETA</div>
-<h1>O que a página do anunciante revela?</h1>
-<p class="lead">Identifique tags e pontos de contato antes de pedir acesso ao GTM. Leve para a reunião uma lista de testes e perguntas.</p></div>
+<h1>Seu site mede os contatos que recebe?</h1>
+<p class="lead">Veja o que o código da página indica e quais testes pedir ao especialista. Gere um relatório para compartilhar sem precisar de acesso ao GTM.</p></div>
 <form class="drop" id="siteForm">
 <label for="site">Endereço da página pública</label>
 <input type="text" inputmode="url" autocomplete="url" maxlength="1500" placeholder="www.empresa.com.br/oferta" id="site" required>
@@ -347,7 +394,7 @@ function render(){
   <div><h2 style="color:var(${g[1]})">${g[0]}</h2><p>${g[2]} ${F.length?`${F.length} de ${total} verificações apontaram algo.`:`Nenhuma das ${total} verificações apontou problemas.`}</p>
   <div class="inv"><span><b>${c.tags.length}</b>tags</span><span><b>${c.trg.length}</b>gatilhos</span><span><b>${c.vars.length}</b>variáveis</span><span><b>${c.folders.length}</b>pastas</span><span>Container ${side}</span></div>
   <div class="meta"><input id="cli" placeholder="Nome do cliente" aria-label="Nome do cliente"><input id="age" placeholder="Nome da agência" aria-label="Nome da agência"></div>
-  <div class="btns"><button class="btn" id="cp">Copiar resumo</button><button class="btn pri" id="pdf">Salvar prévia em PDF</button><button class="btn" id="clear">Limpar análise</button></div></div></div>
+  <div class="btns"><button class="btn" id="askGtm">Pedir validação técnica</button><button class="btn" id="cp">Copiar resumo</button><button class="btn pri" id="pdf">Salvar prévia em PDF</button><button class="btn" id="clear">Limpar análise</button></div></div></div>
   <div class="filters"><button class="chip" aria-pressed="${!flt}" data-k="">Todos (${F.length})</button>${Object.keys(SEV).map(k=>`<button class="chip" aria-pressed="${flt===k}" data-k="${k}">${SEV[k].l} (${cnt(k)})</button>`).join("")}</div>
   ${vis.length?vis.map((f,i)=>`<details class="f" style="--c:var(${SEV[f.s].v})"${i<2&&!flt?" open":""}><summary><span class="tag">${SEV[f.s].l}</span><span class="ttl">${esc(f.t)}</span><span class="cnt">${f.c} · ${f.items.length} ${f.items.length>1?"itens":"item"}</span></summary><div class="bd"><h4>Por que importa</h4><p>${esc(f.w)}</p><h4>Como corrigir</h4><p>${esc(f.f)}</p><h4>Onde</h4><ul>${f.items.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}${f.items.length>10?`<li>e mais ${f.items.length-10}</li>`:""}</ul></div></details>`).join(""):`<div class="ok">Nada encontrado neste filtro.</div>`}
   `;
@@ -365,9 +412,14 @@ function render(){
     <h2>${example?"Exemplo fictício · ":""}${esc($("#cli").value||"Auditoria de configuração")} · ${score}/100</h2>
     <p>${esc($("#age").value)} · ${c.tags.length} tags · ${c.trg.length} gatilhos · ${c.vars.length} variáveis</p>
     <p>${total} verificações · ${F.length} alertas · ${Math.min(3,F.length)} prioridades nesta prévia</p>
+    ${planPrint()}<section class="technical"><h2>Detalhes para o especialista</h2>
     ${F.slice(0,3).map((f,i)=>`<article><h3>${i+1}. ${esc(f.t)} (${SEV[f.s].l})</h3><p>${esc(f.w)}</p><p><b>Onde verificar</b> — ${esc(f.items.slice(0,5).join(", "))}${f.items.length>5?" …":""}</p><p><b>Ação sugerida</b> — ${esc(f.f)}</p></article>`).join("")}
-    ${planPrint()}<article><h3>Cobertura · sinais no JSON</h3>${coverage(c).map(([n,ok,t,state])=>esc(n)+" — "+(state||(ok?"indício encontrado":"a verificar"))).join("<br>")}</article><hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small>`;
+    <article><h3>Cobertura · sinais no JSON</h3>${coverage(c).map(([n,ok,t,state])=>esc(n)+" — "+(state||(ok?"indício encontrado":"a verificar"))).join("<br>")}</article><hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small></section>`;
     document.body.classList.add("preview");window.print();
+  };
+  $("#askGtm").onclick=()=>{
+   const {goal,summary}=getPlan();
+   prepareHandoff([example?"Exemplo fictício · TagAudit":"Olá! Pode revisar esta configuração do Google Tag Manager?",$("#cli").value||"Container Web",new Date().toLocaleDateString("pt-BR")+" · "+goal[0],summary,...F.slice(0,3).map((f,i)=>(i+1)+". "+f.t+" — "+f.items.length+" ocorrência(s)\n"+f.f),goal[2],"Análise do arquivo JSON. Confirme os disparos e o recebimento no destino. Pode me enviar as evidências, as divergências e os próximos passos?"].join("\n\n"))
   };
   $("#cp").onclick=()=>{const t=`${example?"Exemplo fictício · ":""}Auditoria de GTM${$("#cli").value?" – "+$("#cli").value:""}\nNota: ${score}/100 (${g[0]})\n${c.tags.length} tags, ${c.trg.length} gatilhos, ${c.vars.length} variáveis\n\n`+F.slice(0,3).map(f=>`[${SEV[f.s].l}] ${f.t} (${f.items.length})\n  Correção: ${f.f}`).join("\n\n");const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>ok=1,()=>0);$("#cp").textContent=ok?"Resumo copiado":"Selecione e copie manualmente";};
 }
@@ -743,6 +795,35 @@ function installationReview(s,local){
  return {info,alerts};
 }
 
+function prepareHandoff(text){
+ const dialog=$("#handoff"),field=$("#brief"),status=$("#briefStatus");
+ field.value=text;status.textContent="";$("#nativeShare").hidden=typeof navigator.share!=="function";
+ $("#copyBrief").onclick=async()=>{
+  try{await navigator.clipboard.writeText(field.value);status.textContent="Copiado. Cole a mensagem no WhatsApp ou no e-mail."}
+  catch{field.focus();field.select();status.textContent="Texto selecionado. Use a opção Copiar do dispositivo."}
+ };
+ $("#nativeShare").onclick=async()=>{
+  try{await navigator.share({title:"TagAudit · Pedido de validação",text:field.value})}
+  catch(e){if(e.name!=="AbortError")status.textContent="Compartilhamento indisponível. Use Copiar mensagem."}
+ };
+ $("#briefFile").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF",field.value],{type:"text/plain;charset=utf-8"}));a.download="TagAudit-validacao.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ };
+ dialog.onclose=()=>{field.value=""};dialog.showModal();dialog.scrollTop=0;
+}
+function businessFinding(item){
+ const t=item[0];
+ if(/legado|antiga do Ads/i.test(t))return ["Revisar códigos antigos","Há referências a uma instalação anterior. Elas podem dificultar a manutenção e confundir a leitura dos resultados.","Peça uma lista do que ainda é usado e um teste de comparação antes de retirar qualquer código."];
+ if(/repetid|mesmo ID|Carregador|mista/i.test(t))return ["Conferir se uma ação é contada duas vezes","Há referências que podem se sobrepor. Se o mesmo contato for contado duas vezes, o custo por contato parecerá menor do que realmente é.","Peça uma demonstração de uma única ação de teste e confira quantos registros aparecem em cada destino."];
+ if(/ligação|ligações/i.test(t))return ["Separar cliques de ligações",/Prioridade/.test(t)?"O botão de telefone e a regra de medição parecem usar critérios diferentes. Alguns cliques podem ficar fora do relatório.":"Um clique no telefone mostra intenção de contato. Ele não confirma uma chamada atendida.","Peça o teste de cada botão no celular. Confira se abrir a lista de telefones e tocar no número são registrados separadamente."];
+ if(/WhatsApp/i.test(t))return ["Conferir os contatos pelo WhatsApp","Abrir o aplicativo e iniciar uma conversa são ações diferentes. Misturá-las pode inflar a quantidade de clientes atribuída aos anúncios.","Confirme quais botões estão ativos e compare os cliques com as conversas recebidas pela equipe."];
+ if(/Formulário/i.test(t))return ["Contar apenas pedidos recebidos","Tentativas com erro podem parecer contatos válidos se a medição ocorrer antes da confirmação.","Peça um teste com erro e outro com sucesso. Confira se somente o pedido concluído entrou na lista comercial."];
+ if(/Compras/i.test(t))return ["Conferir o valor das vendas","Uma compra repetida na medição pode aumentar o faturamento atribuído à campanha.","Compare uma compra de teste com o pedido da loja e confira se recarregar a confirmação não cria outra venda."];
+ if(/privacidade/i.test(t))return ["Verificar as escolhas de privacidade","A página por si só não mostra como a medição responde à escolha de cada visitante.","Peça uma comparação dos dados enviados antes da escolha, após aceitar e após recusar."];
+ if(/Atribuição/i.test(t))return ["Relacionar anúncios e resultados","A presença de código de publicidade não confirma que as campanhas recebem as ações certas.","Compare um contato de teste com o registro na plataforma de anúncios e no sistema de vendas."];
+ return ["Confirmar o que o site mede","O código da página, sozinho, não comprova que as visitas e os contatos chegam ao relatório correto.","Defina a ação mais importante para o negócio e peça uma demonstração dela, do clique até o registro na plataforma."];
+}
+
 function presentSite(url,s,local){
  const groups=[
  ["Google Tag Manager",s.gtm.join(", ")],["Google Analytics 4",s.ga.join(", ")],["Google Ads",s.ads.join(", ")],["Carregador Google",s.google],["Meta Pixel",s.meta],["TikTok Pixel",s.tiktok],["dataLayer",s.layer],["Consentimento",s.consent],["Link de WhatsApp",s.wa],["Formulário",s.form],["Telefone",s.phone],["Evento de lead",s.lead],["Evento de compra",s.sale],["Nome de evento WhatsApp",s.waEvent]];
@@ -771,12 +852,35 @@ function presentSite(url,s,local){
  const sourceLines=evidence.slice();evidence.push(...review.info);
  const pitch=s.callCheck?"Ao revisar a página, encontrei uma possível diferença entre o botão de telefone e a regra de conversão do Google Ads. Podemos conferir juntos se o clique para ligar está sendo registrado separadamente da abertura da lista de telefones?":"Na análise inicial de "+(local?"sua página":name)+", "+(found.length?"encontrei referências a "+found.slice(0,4).map(x=>x[0]).join(", ")+".":"não identifiquei os sinais pesquisados no HTML.")+" Gostaria de validar com vocês um ponto: "+(s.wa?"vocês conseguem distinguir os cliques no WhatsApp das conversas que viram oportunidades?":s.form?"vocês conseguem distinguir tentativas de envio dos formulários recebidos com sucesso?":"qual ação representa uma conversão para a empresa e como ela é conferida?")+" Posso apresentar um roteiro de validação em 15 minutos?";
  const details=checks.map(([title,why,how],i)=>`<article><h3>${i+1}. ${esc(title)}</h3><p>${esc(why)}</p><div>${esc(how)}</div></article>`).join("");
- const title=`<div class="eyebrow">MKTek TagAudit · ${date}</div><h2>${esc(name)}</h2><p><b>${esc(scope)}</b></p>${sourceLines.map(line=>"<p>"+esc(line)+"</p>").join("")}<h3>Código legado e sobreposição</h3><ul>${review.info.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>${review.alerts.map(([a,b])=>"<p><b>"+esc(a)+"</b> — "+esc(b)+"</p>").join("")}<p>${limit}</p>`;
+ const topics=checks.map(businessFinding).filter((x,i,all)=>all.findIndex(y=>y[0]===x[0])===i).slice(0,3);
+ const risks=review.alerts.length+Number(!!s.callCheck);
+ const summaryTitle=risks?"Pontos que merecem revisão":"O que vale confirmar";
+ const simpleScope=local?"Análise de um arquivo salvo. Os códigos externos ficaram fora da verificação.":s.gtm.length>ok.length?"Leitura parcial. Não foi possível consultar todos os containers da página.":"Análise do código público da página e das configurações acessíveis.";
+ const intro=`<div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><h2>Diagnóstico de medição</h2><p class="address">${esc(name)}</p>`;
+ const visibleChannels=[s.wa&&"WhatsApp",s.phone&&"telefone",s.form&&"formulário"].filter(Boolean);
+ const channelText=visibleChannels.length?"Pontos de contato identificados: "+visibleChannels.join(", ")+".":"A leitura não identificou links diretos de WhatsApp, telefone ou formulário. Esses recursos podem aparecer após uma interação.";
+ const simple=`<div class="overview"><b>${summaryTitle}</b><p>${channelText}</p><p>${simpleScope} A análise não simulou contatos nem confirmou o envio de dados.</p></div><div class="priorities">${topics.map(([heading,why,how],i)=>`<article><span class="number">0${i+1}</span><div><h3>${esc(heading)}</h3><p>${esc(why)}</p><div><b>O que pedir</b> · ${esc(how)}</div></div></article>`).join("")}</div><div class="return"><b>Como saber se foi resolvido?</b><p>Peça um registro do teste com a data, a ação realizada, o resultado esperado e o que apareceu na plataforma. Se houver diferença, combine uma correção e um novo teste.</p></div>`;
+ const glossary='<details class="gloss"><summary>Entenda os termos do relatório</summary><p><b>Tag</b> é um código que mede uma ação. O <b>GTM</b> organiza essas tags. O <b>GA4</b> mostra o comportamento dos visitantes. O <b>Google Ads</b> pode usar as ações registradas para avaliar campanhas.</p><p><b>Conversão</b> é uma ação escolhida como resultado, como um pedido confirmado. <b>Disparo</b> é a execução de uma tag e não comprova, por si só, uma venda.</p></details>';
+ const title=`<h2>Detalhes para o especialista</h2><p><b>${esc(scope)}</b></p>${sourceLines.map(line=>"<p>"+esc(line)+"</p>").join("")}<h3>Código legado e sobreposição</h3><ul>${review.info.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul><p>${limit}</p>`;
+ const signals=`<h3>Sinais encontrados · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não visto na análise"}</span></div>`).join("")}</div>`;
+ const inventory=found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(" · ")||"Nenhuma referência entre os sinais pesquisados.";
+ const request=["Olá! Pode validar a medição desta página?",name,date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
  const box=$("#webResult");box.hidden=false;
- box.innerHTML=title+`<div class="btns"><button class="btn pri" id="capture">Salvar oportunidade</button><button class="btn" id="webPdf">Salvar PDF</button><button class="btn" id="webCopy">Copiar abordagem</button><button class="btn" id="webClear">Limpar</button></div><p role="status" id="leadError"></p><h3>Sinais encontrados · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não visto na análise"}</span></div>`).join("")}</div><h2>Roteiro de validação</h2>${details}<h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><small id="copied" role="status"></small>`;
+ box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
+  <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
+ <div id="simpleView">${simple}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
+ <p class="formatNote">O PDF inclui o resumo e a análise técnica. Para encaminhar uma mensagem, use “Pedir validação técnica”.</p>
+ <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
+ <div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
+ const changeView=technical=>{for(const [id,active] of [["simple",!technical],["expert",technical]]){$("#"+id+"View").hidden=!active;$("#"+id+"Btn").setAttribute("aria-pressed",active)}};
+ $("#simpleBtn").onclick=()=>changeView(false);$("#expertBtn").onclick=()=>changeView(true);
+ $("#sendBrief").onclick=()=>prepareHandoff(request);
  $("#pitch").value=pitch;$("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],checks);
  $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
- $("#webPdf").onclick=()=>{$("#paper").innerHTML=title+"<h3>Referências encontradas</h3><p>"+(found.map(([k,v])=>k+(v===true?"":" ("+esc(v)+")")).join(" · ")||"Nenhuma entre as pesquisadas.")+"</p><h2>Roteiro de validação</h2>"+details;document.body.classList.add("preview");window.print()};
+ $("#webPdf").onclick=()=>{
+  $("#paper").innerHTML=intro+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}</section>`;
+  document.body.classList.add("preview");window.print()
+ };
  $("#webClear").onclick=()=>{box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
  box.focus();box.scrollIntoView({block:"start"});
 }
@@ -895,4 +999,5 @@ window.addEventListener("focus",drawLeads);
 drawLeads();
 </script><script src="./tag-account.js"></script></body>
 </html>
+
 
