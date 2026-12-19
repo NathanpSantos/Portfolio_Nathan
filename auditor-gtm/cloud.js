@@ -3,7 +3,7 @@ const configGTM={url:"https://omskzselhlogliitkigp.supabase.co",publishableKey:"
 if(configGTM.url && configGTM.publishableKey.startsWith("sb_publishable_")){
  const sdk=document.createElement("script");
  sdk.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
- sdk.integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE";
+ sdk.integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7";
  sdk.crossOrigin="anonymous";
  sdk.onload=()=>startCloud(window.supabase.createClient(configGTM.url,configGTM.publishableKey,{auth:{flowType:"pkce",storageKey:"mktek-gtm-session",storage:sessionStorage}}));
  sdk.onerror=()=>$("#cloud").textContent="Login indisponível. O modo local continua disponível.";
