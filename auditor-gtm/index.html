@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Auditor GTM · MKTek</title>
+<title>MKTek TagAudit · Google Tag Manager</title>
 <meta name="claude:search" content="Auditor de containers do Google Tag Manager em português. Carregue o JSON exportado e receba uma nota de saúde de 0 a 100 com problemas de duplicação, consentimento (LGPD), conversões e organização. A análise roda no navegador e nada é enviado. Parecido com checklists de auditoria de GTM e ferramentas de auditoria de tags.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -119,14 +119,49 @@ h1{letter-spacing:-.044em}
 .record .btn,#erase{font-size:13px;padding:7px 10px}
 @media(max-width:560px){.stats div{padding:8px;font-size:12px}.stats b{font-size:20px}.brand{gap:7px;font-size:13px}.hlink{font-size:13px}.record .hrow>div{width:100%}}
 @media print{#cloud,#history,.hlink,#savearea{display:none}}
+@media screen{
+:root{--acc:#165cc8;--bg:#f4f7fb;--ink:#132642;--mut:#50647d;--line:#dae3ef}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1321;--sf:#111f32;--line:#263950;--acc:#85baff;--mut:#adbed4;--ink:#eef6ff;--on:#091525}}
+body{font-family:system-ui,sans-serif}
+main{max-width:1100px;padding:26px 32px 80px}
+.brand{justify-content:space-between;margin:0 0 24px;padding-bottom:18px}
+.brand a{text-decoration:none;display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;min-width:0}
+#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:35vw}
+#avatar{border-radius:50%;width:32px;height:32px;object-fit:cover}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;text-decoration:none;padding:10px;border-radius:10px;font-weight:600}
+nav a:hover,nav a.current,.source button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 12%,var(--sf));color:var(--acc)}
+nav svg{width:19px;height:19px}
+.mark svg{color:#356ae8}.mark{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-1px;font-weight:750}
+@media(min-width:1100px){body{padding-left:214px}aside{width:214px;background:var(--sf);position:fixed;inset:0 auto 0 0;padding:28px 18px;border-right:1px solid var(--line)}nav{margin-top:38px;flex-direction:column}.smallmark{display:none}}
+@media(max-width:1099px){.mark{display:none}nav{margin-bottom:16px}nav a{font-size:13px;padding:7px}main{padding:16px}}
+.hero{margin:34px 0;gap:26px}
+.drop{border:2px dashed color-mix(in srgb,var(--acc) 42%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 6%,var(--sf)),var(--sf))}
+.drop.over{border-color:var(--acc)}
+.coverage,#cloud,.chart{padding:22px;background:var(--sf);border:1px solid var(--line);border-radius:16px;margin:20px 0;overflow-wrap:anywhere}
+.coverage h2,#cloud h2{margin:0}
+.coverage p,#identity,.chart p{font-size:14px;color:var(--mut)}
+.signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px}
+.signals details{border-radius:12px;background:var(--bg);padding:13px}
+.signals summary{cursor:pointer;font-weight:650;font-size:15px}
+.signals span{display:block;font-size:13px;margin-top:4px}
+.chart svg{display:block;width:100%;max-width:680px;margin:auto}
+.chart select{margin:10px 0}
+.chart,.source{font-size:14px}
+#history .source{margin-bottom:12px}
+#records .record{padding:18px 0}
+@media(max-width:540px){nav{justify-content:space-between;gap:0}nav a{gap:4px;padding:6px 3px}nav svg{width:16px}.hero{margin-top:18px}.coverage,.chart,#cloud{padding:14px}.smallmark{font-size:16px}.brand a{gap:4px}.source .btn{font-size:13px;padding:8px}.chart label{display:block}}
+}
+@media print{aside,.coverage{display:none}}
 </style>
 </head>
 <body>
-<main>
-<header class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg><strong>MKTek</strong> / Auditor GTM <small>Nathan Santos</small><a class="hlink" href="#cloud">Conta</a><a class="hlink" href="#history">Histórico</a></header>
+<main id="new">
+<aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
+<header class="brand"><strong class="smallmark">TagAudit</strong><span class="eyebrow" style="margin:0">MKTek</span><a href="#cloud"><img hidden id="avatar" referrerpolicy="no-referrer" alt=""><span id="who">Minha conta</span></a></header>
 <section class="hero"><div><div class="eyebrow">GOOGLE TAG MANAGER · WEB</div>
-<h1>O que revisar primeiro no seu GTM?</h1>
-<p class="lead">Analise o JSON do seu container em 25 verificações. Veja a nota de 0 a 100 e salve um PDF gratuito com até três prioridades de correção.</p>
+<h1>Como está o rastreamento do seu site?</h1>
+<p class="lead">Veja a nota técnica em 25 verificações, explore seis áreas de rastreamento e salve as prioridades em PDF.</p>
 <div class="secure">✓ O arquivo fica no seu navegador</div></div>
 <div class="drop" id="drop">
   <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
@@ -146,10 +181,10 @@ h1{letter-spacing:-.044em}
 </section><section id="res" hidden aria-live="polite"></section>
 
 <section id="cloud" style="scroll-margin-top:18px"><p>Carregando acesso à conta…</p></section><section id="history" aria-labelledby="ht">
-<div class="eyebrow">MKTek · PAINEL LOCAL</div>
+<div class="eyebrow">MKTek · DESEMPENHO</div>
 <div class="hrow"><h2 id="ht">Histórico de auditorias</h2><select id="projects" aria-label="Filtrar por projeto"></select></div>
-<p>Os resumos ficam neste navegador até você excluí-los ou limpar os dados do site. Quem usa este perfil pode vê-los.</p>
-<div id="records"></div><div class="hrow"><small id="count" role="status"></small><button class="btn" id="erase">Apagar todo o histórico</button></div>
+<div class="source"><button class="btn" id="localTab" aria-pressed="true">Neste navegador</button><button class="btn" hidden id="onlineTab" aria-pressed="false">Na nuvem</button></div><p id="scope">Os resumos ficam neste navegador até você excluí-los ou limpar os dados do site. Quem usa este perfil pode vê-los.</p>
+<div id="records"></div><div class="hrow"><small id="count" role="status"></small><button class="btn" id="erase">Apagar histórico local</button></div>
 </section>
 <div class="foot">
   <p><b>Como a nota é calculada.</b> Cada achado reduz a nota conforme a gravidade (crítico, alto, médio ou baixo) e o número de itens afetados, com efeito decrescente: um container muito problemático se aproxima de zero sem nunca ficar negativo. A análise é feita por regras fixas, então o mesmo container sempre gera o mesmo resultado.</p>
@@ -214,7 +249,7 @@ function audit(raw){
 
 let R=null,flt=null;
 function render(){
-  const{c,F,score,total}=R,g=score>=85?["Saudável","--ok","Poucos ajustes pendentes."]:score>=65?["Atenção","--med","Valide os alertas no modo de visualização."]:["Crítico","--crit","Revise os alertas prioritários antes de publicar alterações."];
+  const{c,F,score,total}=R,g=score>=85?[F.length?"Boa nota técnica":"Sem alertas técnicos","--ok","A nota avalia apenas o JSON. Confira a cobertura abaixo."]:score>=65?["Atenção","--med","Valide os alertas no modo de visualização."]:["Crítico","--crit","Revise os alertas prioritários antes de publicar alterações."];
   const cnt=k=>F.filter(f=>f.s===k).length,C=2*Math.PI*75;
   const vis=F.filter(f=>!flt||f.s===flt);
   const side=c.cv.usageContext&&c.cv.usageContext.includes("SERVER")?"Server":"Web";
@@ -238,12 +273,12 @@ function render(){
     $("#res").hidden=true;$("#pick").focus();window.scrollTo(0,0);
   };
   $("#pdf").onclick=()=>{
-    $("#paper").innerHTML=`<strong>MKTek · Auditor GTM Web · ${new Date().toLocaleDateString("pt-BR")}</strong>
+    $("#paper").innerHTML=`<strong>MKTek TagAudit · GTM Web · ${new Date().toLocaleDateString("pt-BR")}</strong>
     <h2>${example?"Exemplo fictício · ":""}${esc($("#cli").value||"Auditoria de configuração")} · ${score}/100</h2>
     <p>${esc($("#age").value)} · ${c.tags.length} tags · ${c.trg.length} gatilhos · ${c.vars.length} variáveis</p>
     <p>${total} verificações · ${F.length} alertas · ${Math.min(3,F.length)} prioridades nesta prévia</p>
     ${F.slice(0,3).map((f,i)=>`<article><h3>${i+1}. ${esc(f.t)} (${SEV[f.s].l})</h3><p>${esc(f.w)}</p><p><b>Onde verificar</b> — ${esc(f.items.slice(0,5).join(", "))}${f.items.length>5?" …":""}</p><p><b>Ação sugerida</b> — ${esc(f.f)}</p></article>`).join("")}
-    <hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small>`;
+    <article><h3>Cobertura · sinais no JSON</h3>${coverage(c).map(([n,ok,t,state])=>esc(n)+" — "+(state||(ok?"indício encontrado":"a verificar"))).join("<br>")}</article><hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small>`;
     document.body.classList.add("preview");window.print();
   };
   $("#cp").onclick=()=>{const t=`${example?"Exemplo fictício · ":""}Auditoria de GTM${$("#cli").value?" – "+$("#cli").value:""}\nNota: ${score}/100 (${g[0]})\n${c.tags.length} tags, ${c.trg.length} gatilhos, ${c.vars.length} variáveis\n\n`+F.slice(0,3).map(f=>`[${SEV[f.s].l}] ${f.t} (${f.items.length})\n  Correção: ${f.f}`).join("\n\n");const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>ok=1,()=>0);$("#cp").textContent=ok?"Resumo copiado":"Selecione e copie manualmente";};
@@ -331,8 +366,52 @@ function extra(){
   }
 }
 const _r=render;
-render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra();savePanel()};
+render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra();savePanel();showCoverage()};
 
+function coverage(c){
+ const tags=c.live,active=new Set(tags.flatMap(t=>t.firingTriggerId||[]));
+ const triggers=c.trg.filter(t=>active.has(t.triggerId));
+ const strings=tags.map(t=>JSON.stringify([t.name,t.parameter,t.consentSettings,triggers.filter(g=>t.firingTriggerId?.includes(g.triggerId))]));
+ const signs=re=>strings.some(s=>re.test(s));
+ const has=(...types)=>tags.some(t=>types.includes(t.type));
+ const marketing=has("awct","sp")||signs(/AW-\d+/i);
+ const v2=["ad_user_data","ad_personalization"].filter(k=>strings.some(s=>s.includes(k)));
+ return [
+ ["Google Analytics 4",has("gaawc","gaawe")||signs(/G-[A-Z0-9]{5,}/i),"Confirme no DebugView se cada página envia uma única visualização."],
+ ["Google Ads",marketing,"Se houver campanhas, valide a conversão e o destino após concluir uma ação."],
+ ["WhatsApp",signs(/whatsapp|wa\.me|wa_link/i),"Se houver botão de contato, teste o clique no celular e confira o evento."],
+ ["Formulários",triggers.some(t=>t.type==="FORM_SUBMISSION")||signs(/form_submit|generate_lead|envio.{0,8}form/i),"Teste um envio válido e um com erro. Só o envio concluído deve gerar o lead."],
+ ["Eventos personalizados",triggers.some(t=>t.type==="CUSTOM_EVENT")||tags.some(t=>t.type==="gaawe"&&p(t,"eventName")&&!["page_view","session_start","scroll","click","purchase","generate_lead","form_submit"].includes(p(t,"eventName"))),"Confira os nomes e parâmetros no dataLayer e na visualização do GTM."],
+ ["Consent Mode v2",v2.length===2,"Verifique ad_user_data e ad_personalization antes e depois da escolha do visitante. A CMP pode estar fora do GTM.",v2.length===1?"Sinal parcial":""]
+ ];
+}
+function showCoverage(){
+ const data=coverage(R.c);
+ $(".sum").insertAdjacentHTML("afterend",`<section class="coverage"><div class="eyebrow">COBERTURA DO RASTREAMENTO</div><h2>O que aparece no JSON?</h2><p>Indícios nas tags ativas e nos gatilhos vinculados. A ausência de um sinal não reduz a nota. Valide no site apenas o que faz sentido para o projeto.</p><div class="signals">${data.map(([name,ok,tip,state])=>`<details><summary>${name}<span style="color:var(--${ok?'ok':'mut'})">${state||(ok?'Indício encontrado':'A verificar')}</span></summary><p>${tip}</p></details>`).join("")}</div></section>`);
+}
+let remoteRows=[],source="local",removeRemote=null;
+function switchSource(mode,filter=""){
+ source=mode;$("#localTab").setAttribute("aria-pressed",mode==="local");$("#onlineTab").setAttribute("aria-pressed",mode==="cloud");
+ $("#scope").textContent=mode==="local"?"Visível para quem usa este perfil do navegador. Os dados ficam aqui até serem apagados.":"Até 100 resumos recentes da conta conectada. Os registros locais ficam na outra aba.";
+ refreshHistory(filter);syncButton();
+}
+$("#localTab").onclick=()=>switchSource("local");
+$("#onlineTab").onclick=()=>switchSource("cloud");
+function trend(box,subset,groupCount){
+ if(groupCount>1&&!$("#projects").value){box.insertAdjacentHTML("beforeend","<p>Selecione um projeto para comparar as notas ao longo do tempo.</p>");return}
+ const a=subset.slice(0,12).reverse();
+ if(a.length<2){box.insertAdjacentHTML("beforeend","<p>Salve outra auditoria deste projeto para acompanhar a evolução.</p>");return}
+ const pts=a.map((x,i)=>[26+i*448/(a.length-1),118-x.score*.92]);
+ const date=x=>new Date(x.date).toLocaleDateString("pt-BR");
+ box.insertAdjacentHTML("beforeend",`<section class="chart"><b>Evolução da nota · ${a.length} últimas análises</b><svg role="img" aria-label="Notas em ordem cronológica: ${a.map(x=>x.score).join(', ')}" viewBox="0 0 500 135"><path d="M26 26H474M26 72H474M26 118H474" stroke="var(--line)"/><polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${pts.join(' ')}"/>${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--acc)"/><text x="${x}" y="${y-9}" text-anchor="middle" font-size="14" fill="currentColor">${a[i].score}</text>`).join("")}</svg><div class="hrow"><small>${date(a[0])}</small><small>${date(a.at(-1))}</small></div>
+ <label>Comparar a última com <select id="baseline">${a.slice(0,-1).map((x,i)=>`<option value="${i}" ${i===a.length-2?'selected':''}>#${i+1} · ${new Date(x.date).toLocaleString('pt-BR')} · ${x.score}/100</option>`).join("")}</select></label><p id="delta" role="status"></p></section>`);
+ const change=()=>{const before=a[+$("#baseline").value],now=a.at(-1),d=k=>{const v=now[k]-before[k];return (v>0?"+":"")+v};$("#delta").textContent="Variação na nota: "+d("score")+" pts · Tags: "+d("tags")+" · Alertas: "+d("alerts")};
+ $("#baseline").onchange=change;change();
+}
+
+function highlight(){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash===(location.hash||'#new')))}
+window.addEventListener('hashchange',highlight);highlight();
+$('nav a[href="#res"]').onclick=e=>{if($("#res").hidden){e.preventDefault();location.hash="new";$("#err").textContent="Escolha um arquivo ou teste o exemplo para ver o resultado.";$("#pick").focus()}};
 const storageKey="mktek.auditor.history.v1";
 let rows=[],available=true;
 const keyOf=x=>x.trim().normalize("NFC").toLocaleLowerCase("pt-BR");
@@ -343,17 +422,19 @@ function readRows(){
 }
 function refreshHistory(filter=$("#projects").value){
   try{rows=readRows();available=true}catch{rows=[];available=false}
-  const list=$("#projects"),groups=new Map(rows.map(x=>[keyOf(x.label),x.label]));
+  const entries=source==="cloud"?remoteRows:rows;
+  const list=$("#projects"),groups=new Map(entries.map(x=>[keyOf(x.label),x.label]));
   list.replaceChildren(new Option("Todos os projetos",""));
   groups.forEach((name,key)=>list.add(new Option(name,key)));
   list.value=groups.has(filter)?filter:"";
-  list.hidden=!rows.length;$("#erase").hidden=!rows.length;
-  const subset=rows.filter(x=>!list.value||keyOf(x.label)===list.value);
-  $("#count").textContent=available?(rows.length?subset.length+" de "+rows.length+" auditorias salvas":""):"Histórico indisponível. Verifique o armazenamento do navegador.";
+  list.hidden=!entries.length;$("#erase").hidden=source==="cloud"||!rows.length;
+  const subset=entries.filter(x=>!list.value||keyOf(x.label)===list.value);
+  $("#count").textContent=(available||source==="cloud")?(entries.length?subset.length+" de "+entries.length+(entries.length===1?" registro":" registros"):""):"Histórico indisponível. Verifique o armazenamento do navegador.";
   const box=$("#records");
-  if(!subset.length){box.textContent=available?"Após analisar um JSON, dê um nome ao projeto e clique em “Salvar no histórico”. O exemplo não é salvo.":"";return}
+  if(!subset.length){box.textContent=source==="cloud"?"Use Salvar na nuvem para adicionar o primeiro resumo.":available?"Após analisar um JSON, dê um nome ao projeto e clique em “Salvar localmente”. O exemplo não é salvo.":"";return}
   const mean=Math.round(subset.reduce((a,x)=>a+x.score,0)/subset.length);
   box.innerHTML=`<div class="stats"><div>Auditorias<b>${subset.length}</b></div><div>Nota média<b>${mean}</b></div><div>Última nota<b>${subset[0].score}</b></div></div>`;
+  trend(box,subset,groups.size);
   const prior=new Map(),changes=new Map();
   for(const x of [...subset].reverse()){
     const k=keyOf(x.label);
@@ -366,24 +447,25 @@ function refreshHistory(filter=$("#projects").value){
     el.innerHTML=`<div class="hrow"><div><strong>${esc(x.label)}</strong><small>${new Date(x.date).toLocaleString("pt-BR")} · ${x.tags} ${x.tags===1?"tag":"tags"} · ${x.alerts} ${x.alerts===1?"alerta":"alertas"}</small></div><div><b>${x.score}/100</b> · ${delta===undefined?"Primeira análise":(delta>0?"+":"")+delta+" pts vs. anterior"}<meter aria-label="Nota" max="100" value="${x.score}"></meter></div><button class="btn">Excluir</button></div>`;
     if(x.top.length)el.insertAdjacentHTML("beforeend",`<details><summary>Ver prioridades</summary><ol>${x.top.map(t=>"<li>"+esc(t)+"</li>").join("")}</ol></details>`);
     el.querySelector("button").onclick=()=>{if(confirm("Excluir esta auditoria de "+x.label+"?"))writeHistory(a=>a.filter(y=>y.id!==x.id),list.value)};
+    if(source==="cloud"){const b=el.querySelector("button");b.textContent="Excluir da nuvem";b.onclick=()=>removeRemote(x.id)}
     box.append(el);
   });
 }
 function writeHistory(fn,filter){
   try{const next=fn(readRows());if(next.length)localStorage.setItem(storageKey,JSON.stringify(next));else localStorage.removeItem(storageKey)}
   catch{$("#count").textContent="Falha ao gravar o histórico. Confira o espaço e as permissões.";return false}
-  refreshHistory(filter);syncButton();return true;
+  switchSource("local",filter);return true;
 }
 function syncButton(){
   const b=$("#saveOne");if(!b)return;
   const done=rows.some(x=>x.id===savedId);
   b.disabled=done||!available;$("#project").disabled=done;
-  b.textContent=done?"Resumo salvo ✓":"Salvar no histórico";
+  b.textContent=done?"Salvo localmente ✓":"Salvar localmente";
 }
 function savePanel(){
   if(example)return;
   const f=document.createElement("form");f.id="savearea";
-  f.innerHTML='<label for="project">Projeto</label><input required maxlength="64" id="project" placeholder="Ex. Loja A · Web" autocomplete="off"><button class="btn pri" id="saveOne">Salvar no histórico</button><button type="button" id="sendCloud" class="btn" hidden>Salvar na nuvem</button><a class="hlink" href="#history">Ver histórico</a><small>Repita o nome para comparar notas. Salva apenas o apelido, a data, os indicadores e até três títulos de alerta. Evite dados pessoais.</small><span role="status" id="saved"></span>';
+  f.innerHTML='<label for="project">Projeto</label><input required maxlength="64" id="project" placeholder="Ex. Loja A · Web" autocomplete="off"><button class="btn pri" id="saveOne">Salvar localmente</button><button type="button" id="sendCloud" class="btn" hidden>Salvar na nuvem</button><a class="hlink" href="#history">Ver histórico</a><small>Repita o nome para comparar notas. Salva apenas o apelido, a data, os indicadores e até três títulos de alerta. Evite dados pessoais.</small><span role="status" id="saved"></span>';
   $(".sum").after(f);$("#project").value=alias;$("#project").oninput=e=>alias=e.target.value;syncButton();
   f.onsubmit=e=>{
     e.preventDefault();const label=alias.trim();
@@ -399,5 +481,5 @@ $("#erase").onclick=()=>{if(confirm("Apagar permanentemente todas as auditorias 
 window.addEventListener("storage",e=>{if(!e.key||e.key===storageKey){refreshHistory();syncButton()}});
 refreshHistory();
 </script>
-<script src="./cloud.js"></script></body>
+<script src="./tag-account.js"></script></body>
 </html>
