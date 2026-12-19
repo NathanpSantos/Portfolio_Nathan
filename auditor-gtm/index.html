@@ -153,6 +153,17 @@ nav svg{width:19px;height:19px}
 @media(max-width:540px){nav{justify-content:space-between;gap:0}nav a{gap:4px;padding:6px 3px}nav svg{width:16px}.hero{margin-top:18px}.coverage,.chart,#cloud{padding:14px}.smallmark{font-size:16px}.brand a{gap:4px}.source .btn{font-size:13px;padding:8px}.chart label{display:block}}
 }
 @media print{aside,.coverage{display:none}}
+#advisor select{background:var(--bg);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px;max-width:100%}
+#advisor .hrow label{min-width:0;font-size:14px}
+#advisor #steps label{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+#steps input{accent-color:var(--acc);width:18px;height:18px;flex-shrink:0}
+#advisor small{color:var(--mut)}
+#advisor summary{cursor:pointer;font-size:14px;color:var(--acc)}
+#draft{border-left:3px solid var(--acc);padding:12px;background:var(--bg);margin-bottom:14px}
+#steps{margin-bottom:16px}
+#steps input:checked+span b{text-decoration:line-through;color:var(--ok)}
+#advisor [hidden]{display:none!important}
+@media print{#paper li{break-inside:avoid;margin-bottom:5px}#paper h3{break-after:avoid}}
 </style>
 </head>
 <body>
@@ -278,7 +289,7 @@ function render(){
     <p>${esc($("#age").value)} · ${c.tags.length} tags · ${c.trg.length} gatilhos · ${c.vars.length} variáveis</p>
     <p>${total} verificações · ${F.length} alertas · ${Math.min(3,F.length)} prioridades nesta prévia</p>
     ${F.slice(0,3).map((f,i)=>`<article><h3>${i+1}. ${esc(f.t)} (${SEV[f.s].l})</h3><p>${esc(f.w)}</p><p><b>Onde verificar</b> — ${esc(f.items.slice(0,5).join(", "))}${f.items.length>5?" …":""}</p><p><b>Ação sugerida</b> — ${esc(f.f)}</p></article>`).join("")}
-    <article><h3>Cobertura · sinais no JSON</h3>${coverage(c).map(([n,ok,t,state])=>esc(n)+" — "+(state||(ok?"indício encontrado":"a verificar"))).join("<br>")}</article><hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small>`;
+    ${planPrint()}<article><h3>Cobertura · sinais no JSON</h3>${coverage(c).map(([n,ok,t,state])=>esc(n)+" — "+(state||(ok?"indício encontrado":"a verificar"))).join("<br>")}</article><hr><small>Análise estática do JSON. Confirme os disparos e o consentimento no site antes de alterar o container.</small>`;
     document.body.classList.add("preview");window.print();
   };
   $("#cp").onclick=()=>{const t=`${example?"Exemplo fictício · ":""}Auditoria de GTM${$("#cli").value?" – "+$("#cli").value:""}\nNota: ${score}/100 (${g[0]})\n${c.tags.length} tags, ${c.trg.length} gatilhos, ${c.vars.length} variáveis\n\n`+F.slice(0,3).map(f=>`[${SEV[f.s].l}] ${f.t} (${f.items.length})\n  Correção: ${f.f}`).join("\n\n");const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>ok=1,()=>0);$("#cp").textContent=ok?"Resumo copiado":"Selecione e copie manualmente";};
@@ -365,8 +376,92 @@ function extra(){
     $("#ok").onclick=async()=>{const v=$("#cod").value.trim();try{let ok;if(CFG.api){const r=await fetch(CFG.api+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:v})});ok=r.ok&&(await r.json()).ok}else ok=CFG.hashes.includes(await sha(v));if(ok){UNL=true;CODE=v;render()}else $("#ce").textContent="Código inválido ou expirado. Confira e tente de novo."}catch(e){$("#ce").textContent="Não foi possível validar agora. Tente de novo em instantes."}};
   }
 }
+const goals=[
+ ["Visão geral","measurement quality","Compare uma navegação completa com os eventos esperados. Registre o que faltou ou foi duplicado.",[0,4,5]],
+ ["Contatos por WhatsApp","WhatsApp leads","Teste os botões no celular e no computador. Cada clique deve gerar um evento. Separe cliques de conversas confirmadas.",[2,0,5]],
+ ["Leads por formulário","form leads","Simule um envio inválido e outro aceito. Registre um lead apenas após a confirmação de sucesso.",[3,4,0]],
+ ["Vendas online","online sales","Conclua uma compra de teste e recarregue a confirmação. Confira se o ID, a moeda e o valor correspondem a um único pedido.",[4,0,1]],
+ ["Campanhas pagas","ad campaign attribution","Teste uma conversão, verifique o destino no Google Ads e compare a contagem com os registros da empresa.",[1,5,0]]
+];
+const meanings=["legacy Universal Analytics","repeated GA4 ID","consent platform not detected","incomplete consent signals","conversion on all pages","conversion may repeat","linker not detected","GA4 in HTML","unfiltered clicks","possible personal data","risky HTML","no trigger","pixel consent unclear","event naming","form validation","unused triggers","hardcoded ID","unused variables","possible duplicate events","paused tags","generic names","naming inconsistency","missing folders","Meta HTML","many sitewide tags"];
+const planState=new WeakMap();
+function getPlan(){
+ const s=planState.get(R),goal=goals[s.goal],signals=coverage(R.c),top=R.F.slice(0,3);
+ const focus=goal[3].find(i=>!signals[i][1])??goal[3][0];
+ const summary=R.F.length?
+  `A análise encontrou ${R.F.length} tipos de alerta em ${R.total} verificações. A primeira revisão é “${top[0].t}”. Confirme o impacto em uma sessão de teste antes de alterar a configuração.`:
+  `As ${R.total} verificações não apontaram falhas no arquivo. A nota ${R.score}/100 não confirma que as ações dos visitantes chegam ao destino.`;
+ const tasks=top.map(f=>[f.t,f.f]);
+ if(!top.length)tasks.push([signals[focus][0]+(signals[focus][1]?" · confirmar disparo":" · verificar cobertura"),signals[focus][2]]);
+ tasks.push(["Teste do objetivo",goal[2]],["Validação final","Use o modo de visualização do GTM, confira os eventos no destino e compare uma nova exportação com a nota atual."]);
+ return {summary,tasks,goal,signals,top};
+}
+function planPrint(){
+ const s=planState.get(R),{summary,tasks,goal}=getPlan();
+ return `<h3>Plano de ação · ${esc(goal[0])}</h3><p>${esc(summary)}</p>${s.text?'<p><b>Comentário de IA local · revisar</b> '+esc(s.text)+'</p>':''}<ol>${tasks.map(([a,b])=>'<li><b>'+esc(a)+'</b> — '+esc(b)+'</li>').join('')}</ol>`;
+}
+const lmOptions={expectedInputs:[{type:"text",languages:["en"]}],expectedOutputs:[{type:"text",languages:["en"]}]},trOptions={sourceLanguage:"en",targetLanguage:"pt"};
+function drawPlan(){
+ const auditNow=R;
+ if(!planState.has(R))planState.set(R,{goal:0,text:"",checked:new Set()});
+ const s=planState.get(R),{summary,tasks,goal,signals,top}=getPlan();
+ let box=$("#advisor");
+ if(!box){box=document.createElement("section");box.id="advisor";box.className="coverage";$(".sum").after(box)}
+ box.innerHTML=`<div class="eyebrow">TAGAUDIT · PLANO DE AÇÃO</div><div class="hrow"><h2>O que fazer agora</h2><label>Objetivo <select id="goal">${goals.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join("")}</select></label></div>
+ <p>${esc(summary)}</p><div id="draft" hidden></div><div class="hrow"><strong id="progress"></strong><small>Progresso desta análise</small></div>
+ <div id="steps">${tasks.map(([a,b],i)=>`<label><input type="checkbox" value="${i}" ${s.checked.has(i)?"checked":""}><span><b>${esc(a)}</b><br>${esc(b)}</span></label>`).join("")}</div>
+ <div class="btns"><button id="copyPlan" class="btn pri">Copiar plano</button><button id="makeAI" class="btn" hidden></button><button class="btn" id="promptCopy">Copiar instruções para IA</button></div>
+ <p id="modelInfo" role="status"></p><small id="copyInfo" role="status"></small><textarea hidden readonly id="manual" aria-label="Texto para copiar"></textarea>
+ <details><summary>Como este plano foi criado?</summary><p>As prioridades vêm das regras do auditor e do objetivo escolhido. O comentário opcional usa IA no dispositivo. A primeira utilização pode baixar modelos grandes. O texto para outra IA só é copiado quando você pede e omite o JSON, os nomes e os IDs. Revise as sugestões antes de compartilhar.</p></details>`;
+ const q=id=>box.querySelector("#"+id),button=q("makeAI"),info=q("modelInfo"),goalEl=q("goal");
+ goalEl.value=s.goal;
+ goalEl.onchange=()=>{s.goal=+goalEl.value;s.text="";s.checked.clear();drawPlan()};
+ function progress(){q("progress").textContent=s.checked.size+" de "+tasks.length+" etapas concluídas"}
+ progress();q("steps").onchange=e=>{const i=+e.target.value;if(e.target.checked)s.checked.add(i);else s.checked.delete(i);progress()};
+ const report=()=>[example?"Exemplo fictício":"MKTek TagAudit",goal[0]+" · "+auditNow.score+"/100",summary,s.text?"IA local (revisar) · "+s.text:"",...tasks.map(([a,b],i)=>(i+1)+". "+a+" — "+b)].filter(Boolean).join("\n\n");
+ async function copy(t){try{await navigator.clipboard.writeText(t);q("copyInfo").textContent="Texto copiado."}catch{const field=q("manual");field.value=t;field.hidden=false;field.select();q("copyInfo").textContent="Selecione e copie o texto abaixo."}}
+ q("copyPlan").onclick=()=>copy(report());
+ q("promptCopy").onclick=()=>copy("Escreva em português um resumo executivo curto, riscos possíveis e um teste de aceitação por prioridade. Use apenas estes dados de análise estática. Não afirme que os eventos foram disparados nem que há conformidade legal.\n"+report()+"\nSinais no JSON: "+signals.map(([a,ok,,partial])=>a+" — "+(partial||(ok?"indício":"a verificar"))).join(", "));
+  info.textContent="Plano gerado por regras. Verificando recursos de IA local…";
+ const valid=()=>button.isConnected&&R===auditNow;
+ const fallback="Plano gerado por regras. IA local indisponível aqui. Você pode copiar as instruções para usar em outra IA.";
+ async function prepare(){
+  if(!valid())return;
+  if(s.text){q("draft").hidden=false;q("draft").textContent="Comentário de IA local · "+s.text;info.textContent="Revise o comentário antes de compartilhar. Ele também aparece no PDF.";button.hidden=false;button.textContent="Remover comentário";button.onclick=()=>{s.text="";drawPlan()};return}
+  try{
+   const [lm,tr]=await Promise.all([LanguageModel.availability(lmOptions),Translator.availability(trOptions)]);
+   if(!valid())return;
+   if([lm,tr].includes("unavailable"))throw Error();
+   const stage=lm!=="available"?"model":tr!=="available"?"translator":"ready";
+   info.textContent=stage==="ready"?"O comentário usa apenas indicadores e títulos padronizados.":"O navegador pode baixar vários GB. Continue somente se quiser instalar o recurso local.";
+   button.hidden=false;button.textContent=stage==="model"?"Preparar modelo local":stage==="translator"?"Preparar tradução":"Gerar comentário com IA";
+   button.onclick=async()=>{
+    let model,translator;
+    button.disabled=true;info.textContent=stage==="ready"?"Gerando comentário neste dispositivo…":"Preparando recurso no navegador…";
+    try{
+     if(stage==="translator")translator=await Translator.create(trOptions);
+     else model=await LanguageModel.create(lmOptions);
+     if(!valid())return;
+     if(stage==="ready"){
+      const data={goal:goal[1],score:auditNow.score,activeTags:auditNow.c.live.length,alerts:auditNow.F.length,priorities:top.map(f=>meanings[RULES.findIndex(r=>r.t===f.t)]),configurationHints:signals.map(([,ok],i)=>["GA4","Ads","WhatsApp","Forms","Custom events","Consent v2"][i]+(ok?" possible":" uncertain"))};
+      const result=await model.prompt("Write two short plain English sentences for a business owner about this static GTM audit. Explain one possible business impact and a concrete verification for the goal. No markdown. Missing hints are not errors. Never claim actual tracking results or compliance. "+JSON.stringify(data));
+      if(!valid())return;
+      translator=await Translator.create(trOptions);
+      const translated=(await translator.translate(result.slice(0,900))).trim();
+      if(!translated)throw Error();
+      if(valid())s.text=translated;
+     }
+     if(valid())drawPlan();
+    }catch{info.textContent="Não foi possível concluir. O plano por regras continua disponível."}
+    finally{model?.destroy();translator?.destroy();button.disabled=false}
+   };
+  }catch{info.textContent=fallback}
+ }
+ prepare();
+}
+
 const _r=render;
-render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra();savePanel();showCoverage()};
+render=function(){const a=$("#age"),k=$("#cli"),av=a?a.value:"",kv=k?k.value:"";_r();$("#age").value=av;$("#cli").value=kv;$("#age").oninput();extra();savePanel();showCoverage();drawPlan()};
 
 function coverage(c){
  const tags=c.live,active=new Set(tags.flatMap(t=>t.firingTriggerId||[]));
