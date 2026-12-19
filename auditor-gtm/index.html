@@ -252,6 +252,13 @@ nav svg{width:19px;height:19px}
 #harReport summary{cursor:pointer;font-weight:650;padding:10px 0}
 @media(max-width:600px){#modes button{font-size:13px;padding:10px 4px}.netrow{grid-template-columns:1fr 1.4fr}.netrow>div:last-child{grid-column:1/-1}#harReport{padding:14px}#harReport .stats div{font-size:12px}}
 @media print{#networkPane{display:none}.netrow{break-inside:avoid;border-top:1px solid #dae2ec;font-size:10pt;grid-template-columns:1fr 1.5fr 1fr}.netrow small{color:#456}}
+ .goalCard{border:1px solid var(--line);padding:16px;border-radius:14px;margin:16px 0;background:var(--sf);overflow-wrap:anywhere}
+.goalCard select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%;max-width:340px;margin:9px 0}
+.goalCard label,.goalCard small{display:block}
+.goalCard label{font-weight:650}
+.goalCard small{color:var(--mut);margin:7px 0}
+.goalCard p{margin:5px 0;font-size:14px}
+@media print{#paper .overview{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -275,10 +282,10 @@ nav svg{width:19px;height:19px}
 <div class="hero"><div><div class="eyebrow">TESTE DE EVENTOS · BETA</div>
 <h1>O que o navegador tentou enviar?</h1>
 <p class="lead">Confira se um clique, uma visita ou uma compra apareceu na gravação. Compare os eventos com as ações que você realizou.</p>
-<div class="secure">✓ Leitura local, sem enviar o arquivo</div></div>
+<div class="goalCard"><label for="testGoal">1 · Escolha a ação</label><select id="testGoal"></select><p id="testTip"></p><small id="linkNote"></small><button class="btn" hidden id="unlink">Desvincular página</button></div><div class="secure">✓ Leitura local, sem enviar o arquivo</div></div>
 <div class="drop" id="harDrop">
-<b>Gravação de rede (.har)</b>
-<p>Até 25 MB · Google Analytics, Google Ads e Meta</p>
+<b>2 · Importe a gravação (.har)</b>
+<p>Arraste o HAR aqui ou escolha o arquivo. Até 25 MB.</p>
 <input type="file" id="harFile" accept=".har,application/json" hidden>
 <button id="harPick" class="btn pri">Escolher HAR</button>
 <button id="harDemo" class="btn">Ver exemplo</button>
@@ -896,28 +903,28 @@ function presentSite(url,s,local){
  const title=`<h2>Detalhes para o especialista</h2><p><b>${esc(scope)}</b></p>${sourceLines.map(line=>"<p>"+esc(line)+"</p>").join("")}<h3>Código legado e sobreposição</h3><ul>${review.info.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul><p>${limit}</p>`;
  const signals=`<h3>Sinais encontrados · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não visto na análise"}</span></div>`).join("")}</div>`;
  const inventory=found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(" · ")||"Nenhuma referência entre os sinais pesquisados.";
- const request=["Olá! Pode validar a medição desta página?",name,date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
+ const request=()=>["Olá! Pode validar a medição desta página?",name,describeGoal(),date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
  const box=$("#webResult");box.hidden=false;
  box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
   <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
- <div id="simpleView">${simple}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
+ <div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView">${simple}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
  <p class="formatNote">O PDF inclui o resumo e a análise técnica. Para encaminhar uma mensagem, use “Pedir validação técnica”.</p>
  <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
- <details class="gloss"><summary>Como conferir se houve envio?</summary><p>Se você tem uma gravação de rede, abra o teste de eventos para verificar as tentativas de envio. A análise da página permanece disponível nesta aba.</p><button class="btn" id="goHar">Abrir teste de eventos</button></details><div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
+ <div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
  const changeView=technical=>{for(const [id,active] of [["simple",!technical],["expert",technical]]){$("#"+id+"View").hidden=!active;$("#"+id+"Btn").setAttribute("aria-pressed",active)}};
  $("#simpleBtn").onclick=()=>changeView(false);$("#expertBtn").onclick=()=>changeView(true);
- $("#sendBrief").onclick=()=>prepareHandoff(request);
- $("#goHar").onclick=openNetwork;$("#pitch").value=pitch;$("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],checks);
+ $("#sendBrief").onclick=()=>prepareHandoff(request());
+ const describeGoal=attachGuide(url,s,local,box);$("#pitch").value=pitch;$("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],checks);
  $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
  $("#webPdf").onclick=()=>{
-  $("#paper").innerHTML=intro+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}</section>`;
+  $("#paper").innerHTML=intro+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}</section>`;
   document.body.classList.add("preview");window.print()
  };
- $("#webClear").onclick=()=>{box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
+ $("#webClear").onclick=()=>{if(guided){resetNetwork();clearGuide()}box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
  box.focus();box.scrollIntoView({block:"start"});
 }
 async function analyzeSite(input,file){
- const num=++job,state=$("#webState");
+ if(guided){resetNetwork();clearGuide()}const num=++job,state=$("#webState");
  $("#webResult").hidden=true;$("#webResult").replaceChildren();
  webBusy(true);state.textContent="Verificando a página…";
  const controller=webController=new AbortController(),timer=setTimeout(()=>controller.abort(),24000);
@@ -1029,6 +1036,81 @@ for(const k of ["#phase","#due","#findLead"])$(k).oninput=drawLeads;
 window.addEventListener("storage",e=>{if(e.key===leadKey||!e.key)drawLeads()});
 window.addEventListener("focus",drawLeads);
 drawLeads();
+const testsByGoal={
+ wa:["WhatsApp","Abra o WhatsApp pelo botão uma vez, sem enviar a mensagem. Confira o clique separadamente da conversa.",/^(?:(?:click|clique|btn|contato)[_.]?)?(?:whatsapp|whats|wa)(?:[_.]?(?:click|clique|contact))?$/i],
+ tel:["Telefone","Abra a lista de telefones e depois toque em um número uma vez. Diferencie a abertura da lista da tentativa de ligação.",/^(?:ligar|ligacao|(?:click|clique)[_.]?(?:tel|telefone|phone|call)|(?:phone|tel|telefone)[_.]?click|phone_call)$/i],
+ form:["Formulário","Em ambiente de teste, compare uma tentativa inválida com um envio aceito. Confira o registro na equipe de vendas.",/^(?:form_submit|form_success|envio_formulario|generate_lead|lead|submit_form)$/i],
+ buy:["Compra","No ambiente de teste, conclua um pedido e confira o valor e o identificador na loja. Recarregar a confirmação não deve criar outra venda.",/^purchase$/i],
+ view:["Visita à página","Recarregue a página uma vez. Procure uma visualização por destino e verifique se a navegação não foi contada duas vezes.",/^page_?view$/i]
+};
+const goalOptions=Object.entries(testsByGoal).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join("");
+let guided=null,networkSample=null;
+function refreshGuide(){
+ const select=$("#testGoal"),goal=testsByGoal[select.value];
+ $("#testTip").textContent=goal?goal[1]:"A leitura geral lista todos os eventos reconhecidos.";
+ $("#linkNote").textContent=guided?"Comparação com "+guided.host+" · "+(guided.ids.join(", ")||"sem ID de destino identificado"):"Sem página vinculada. A leitura considera a gravação inteira.";
+ $("#unlink").hidden=!guided;
+}
+function clearGuide(){
+ guided=null;$("#testGoal").value="";refreshGuide()
+}
+function attachGuide(url,s,local,box){
+ const select=box.querySelector("#siteGoal"),line=box.querySelector("#objective");
+ select.innerHTML=goalOptions;
+ select.value=s.callCheck?"tel":s.wa?"wa":s.form?"form":s.phone?"tel":s.sale?"buy":"view";
+ function describe(){
+  const key=select.value,[name,how,regex]=testsByGoal[key];
+  const hints={wa:s.wa,tel:s.phone,form:s.form,buy:s.sale,view:s.ga.length||s.google||s.gtm.length};
+  const names=(s.containers||[]).flatMap(x=>x.events||[]).filter(x=>regex.test(x));
+  const clue=names.length?"Há nome de evento compatível no GTM.":hints[key]?"Há uma referência na página.":"Sem referência direta na página inicial.";
+  const phrase=name+" · "+clue+" "+how;
+  line.textContent=clue+" "+how;
+  return phrase
+ }
+ select.onchange=describe;describe();
+ $("#goHar").onclick=()=>{
+  resetNetwork();
+  guided={host:local?"HTML local":new URL(url).hostname,url:local?"":url,ids:[...s.ga,...s.ads]};
+  $("#testGoal").value=select.value;refreshGuide();openNetwork()
+ };
+ return describe
+}
+function assess(events,demo){
+ const goal=testsByGoal[$("#testGoal").value];
+ if(!goal)return "";
+ const [name,how,re]=goal;
+ const matches=events.filter(e=>e.product!=="UA legado"&&e.product!=="Google Ads"&&re.test(e.event));
+ const linked=demo?null:guided;
+ const same=matches.filter(e=>!linked||!linked.url||e.site===linked.url);
+ const ok=same.filter(e=>e.status>=200&&e.status<300);
+ const other=matches.filter(e=>linked?.url&&e.site&&e.site!==linked.url).length;
+ const missing=matches.length-same.length-other;
+ const repeated=ok.some(e=>e.repeat);
+ const ids=linked?.ids||[];
+ const observed=new Set(events.filter(e=>!linked?.url||e.site===linked.url).map(e=>e.dest));
+ const dests=ids.map(id=>id+" · "+(observed.has(id)?"apareceu":"não observado")).join(" / ");
+ const destHit=[...new Set(same.map(e=>e.dest))].slice(0,8);
+ let result=!matches.length?"Sem evento com nome compatível":!same.length?"O evento apareceu, mas falta confirmar a página":!ok.length?"Há tentativa, sem resposta de sucesso":repeated?"Possível repetição a conferir":"Há evento compatível com resposta HTTP de sucesso";
+ const details=[demo?"Exemplo fictício, sem vínculo com a página.":linked?.url?"Página vinculada: "+linked.host+". Comparação por domínio e caminho, sem parâmetros.":"Leitura da gravação inteira, sem filtro de página.",
+  same.length+(same.length===1?" sinal compatível no escopo, ":" sinais compatíveis no escopo, ")+ok.length+" com resposta 2xx."];
+ if(linked?.ids.length&&destHit.some(id=>/^(AW-|G-)/.test(id)&&!linked.ids.includes(id)))details.push("Há um destino Google do evento que não apareceu na análise da página. Confira a propriedade com o especialista.");
+ if(destHit.length)details.push("Destinos do evento: "+destHit.join(", ")+".");
+ if(other||missing)details.push("Fora da comparação: "+other+" em outro endereço e "+missing+" sem endereço verificável. Verifique também páginas de confirmação.");
+ if(dests)details.push("Destinos da página em qualquer evento: "+dests+".");
+ if(!matches.length)details.push("O evento pode usar outro nome. Consulte a sequência técnica.");
+ if(events.some(e=>e.product==="Google Ads"))details.push("Ações do Ads exigem conferir o rótulo. Uma conversão genérica não identifica a ação.");
+ details.push("O nome e o status não comprovam o resultado comercial. "+how);
+ return [name+" · "+result,details.join(" ")]
+}
+$("#testGoal").innerHTML='<option value="">Todos os eventos</option>'+goalOptions;
+function rerun(){
+ refreshGuide();
+ if(networkSample)renderNetwork(networkSample.result,networkSample.demo,true);
+}
+$("#testGoal").onchange=rerun;
+$("#unlink").onclick=()=>{guided=null;rerun()};
+refreshGuide();
+
 function openNetwork(){
  setMode(false);$("#containerPane").hidden=true;$("#networkPane").hidden=false;
  $("#jsonMode").setAttribute("aria-pressed","false");$("#harMode").setAttribute("aria-pressed","true");
@@ -1076,7 +1158,7 @@ function readNetwork(data){
     else if(act)event="conversion";
    }
    const safe=/^[a-zA-Z_][\w.]{0,39}$/.test(event)?event:"";
-   let page="";try{const loc=new URL(get("dl"));page=loc.origin+loc.pathname}catch{}
+   let page="";try{const loc=new URL(get("dl")||get("url"));page=loc.origin+loc.pathname}catch{}
    if(events.length>=30000)throw Error("Muitos eventos. Grave apenas uma ação de cada vez.");events.push({product,dest,event:safe,status,time,page,route:act||path,label:get("label"),entry:row});
   }
  }
@@ -1089,13 +1171,17 @@ function readNetwork(data){
   if(last&&last.entry!==e.entry&&e.time-last.time<=1500)e.repeat=true;
   recent.set(key,e);
  }
- return {loaders:[...loaders],events:events.map(({page,label,entry,route,...safe})=>safe)};
+ return {loaders:[...loaders],events:events.map(({page,label,entry,route,...safe})=>({...safe,site:guided?.url&&page===guided.url?guided.url:page?"other":""}))};
 }
-function renderNetwork(data,demo){
- const {events,loaders}=readNetwork(data);
+function renderNetwork(data,demo,again=false){
+ const result=again?data:readNetwork(data);
+ networkSample={result,demo};
+ const {events,loaders}=result;
+ const focused=assess(events,demo);
+ const guidedHTML=focused?'<article class="overview"><b>'+esc(focused[0])+'</b><p>'+esc(focused[1])+'</p></article>':"";
  const box=$("#harReport"),legacy=events.some(e=>e.product==="UA legado"),repeat=events.filter(e=>e.repeat).length;
  const failed=events.filter(e=>!e.status||e.status>=400).length;
- const scope="Leitura local de requisições reconhecidas do Google Analytics, Google Ads e Meta. Uma resposta HTTP não confirma processamento, atribuição ou venda. Destinos próprios, medições no servidor e formatos não reconhecidos podem ficar de fora.";
+ const scope=(guided&&!demo?"Os indicadores gerais e a sequência técnica consideram a gravação inteira. Apenas a comparação da ação usa a página vinculada. ":"")+"Leitura local de requisições reconhecidas do Google Analytics, Google Ads e Meta. Uma resposta HTTP não confirma processamento, atribuição ou venda. Destinos próprios, medições no servidor e formatos não reconhecidos podem ficar de fora.";
  const findings=[];
  if(!events.length)findings.push(["Nenhum envio reconhecido",loaders.length?"A gravação contém carregadores, mas não localizamos eventos compatíveis.":"Não encontramos sinais compatíveis nesta gravação.","Confira a aba gravada e o consentimento. Repita o teste desde o carregamento."]);
  if(repeat)findings.push(["Possível repetição", "Em "+[...new Set(events.filter(e=>e.repeat).map(e=>e.product+" · "+(Object.hasOwn(actionNames,e.event)?actionNames[e.event]:"evento personalizado")))].slice(0,4).join(", ")+", houve envios ao mesmo destino em até 1,5 segundo, com respostas HTTP de sucesso.","Se você fez apenas uma ação, compare o horário, o disparo e o destino no Tag Assistant. Reenvios e ações rápidas também podem explicar o sinal."]);
@@ -1117,21 +1203,26 @@ function renderNetwork(data,demo){
  const overview=known.length?"Ações e sinais na gravação: "+known.join(" · ")+".":"";
  const technical=`<h3>Sequência de eventos</h3><p>${note}</p><p>Carregadores detectados: ${esc(loaders.slice(0,15).join(", ")||"nenhum identificado")}</p>`;
  box.hidden=false;
- box.innerHTML=header+metrics+"<p>"+esc(overview)+"</p>"+summary+`<p>${scope}</p><div class="handoffBar"><button class="btn pri" id="harShare">Pedir validação técnica</button><button class="btn" id="harPDF">Salvar PDF</button><button class="btn" id="harReset">Limpar gravação</button></div><p>O resumo compartilhável mostra até 25 registros, prioriza alertas e omite nomes personalizados. Os IDs dos destinos permanecem visíveis.</p><details><summary>Ver eventos e destinos (${events.length})</summary>${technical}<div id="logRows"></div><button class="btn" id="moreRows">Ver mais</button></details>`;
+ box.innerHTML=header+guidedHTML+metrics+"<p>"+esc(overview)+"</p>"+summary+`<p>${scope}</p><div class="handoffBar"><button class="btn pri" id="harShare">Pedir validação técnica</button><button class="btn" id="harPDF">Salvar PDF</button><button class="btn" id="harReset">Limpar gravação</button></div><p>O resumo compartilhável mostra até 25 registros, prioriza alertas e omite nomes personalizados. Os IDs dos destinos permanecem visíveis.</p><details><summary>Ver eventos e destinos (${events.length})</summary>${technical}<div id="logRows"></div><button class="btn" id="moreRows">Ver mais</button></details>`;
  let offset=0;
  const more=()=>{const next=events.slice(offset,offset+50);$("#logRows").insertAdjacentHTML("beforeend",next.map(e=>row(e,false)).join(""));offset+=next.length;$("#moreRows").hidden=offset>=events.length};
  more();$("#moreRows").onclick=more;
  const title=demo?"TagAudit · EXEMPLO FICTÍCIO":"TagAudit · Gravação de rede";
- $("#harShare").onclick=()=>prepareHandoff([title,"Ação testada: [descreva antes de enviar]","Sinais de envio: "+events.length+" · Repetições a conferir: "+repeat+" · Erros ou sem resposta: "+failed,...findings.map(a=>a.join(" — ")),scope,"Amostra de "+excerpt.length+" registros em UTC",excerpt.map(e=>[clock(e),e.product,e.dest,safeName(e),e.status||"sem resposta",e.repeat?"revisar repetição":""].filter(Boolean).join(" · ")).join("\n"),"Pode verificar os disparos e o recebimento de cada ação na plataforma?"].join("\n\n"));
- $("#harPDF").onclick=()=>{$("#paper").innerHTML=header+metrics+"<p>"+esc(overview)+"</p>"+summary+"<p>"+scope+"</p><section class=technical>"+header+technical+"<p>Amostra de "+excerpt.length+" registros com prioridade para alertas. Nomes personalizados omitidos.</p>"+excerpt.map(e=>row(e,true)).join("")+"</section>";document.body.classList.add("preview");window.print()};
- $("#harReset").onclick=()=>{box.replaceChildren();box.hidden=true;$("#harPick").focus()};
+ $("#harShare").onclick=()=>prepareHandoff([title,focused?focused.join("\n"):"Ação testada: [descreva antes de enviar]","Sinais de envio: "+events.length+" · Repetições a conferir: "+repeat+" · Erros ou sem resposta: "+failed,...findings.map(a=>a.join(" — ")),scope,"Amostra de "+excerpt.length+" registros em UTC",excerpt.map(e=>[clock(e),e.product,e.dest,safeName(e),e.status||"sem resposta",e.repeat?"revisar repetição":""].filter(Boolean).join(" · ")).join("\n"),"Pode verificar os disparos e o recebimento de cada ação na plataforma?"].join("\n\n"));
+ $("#harPDF").onclick=()=>{$("#paper").innerHTML=header+guidedHTML+metrics+"<p>"+esc(overview)+"</p>"+summary+"<p>"+scope+"</p><section class=technical>"+header+technical+"<p>Amostra de "+excerpt.length+" registros com prioridade para alertas. Nomes personalizados omitidos.</p>"+excerpt.map(e=>row(e,true)).join("")+"</section>";document.body.classList.add("preview");window.print()};
+ $("#harReset").onclick=()=>{resetNetwork();clearGuide();$("#harPick").focus()};
  box.focus();box.scrollIntoView();
 }
 let currentHAR=0;
-function resetNetwork(){currentHAR++;$("#harReport").replaceChildren();$("#harReport").hidden=true;$("#harError").textContent=""}
+function resetNetwork(){networkSample=null;currentHAR++;$("#harReport").replaceChildren();$("#harReport").hidden=true;$("#harError").textContent=""}
 $("#harPick").onclick=()=>$("#harFile").click();
-$("#harFile").onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value="";resetNetwork();const job=currentHAR;
+$("#harFile").onchange=e=>{analyzeRecording(e.target.files[0]);e.target.value=""};
+for(const type of ["dragenter","dragover","dragleave","drop"])$("#harDrop").addEventListener(type,e=>{
+ e.preventDefault();$("#harDrop").classList.toggle("over",type==="dragover"||type==="dragenter");
+ if(type==="drop")analyzeRecording(e.dataTransfer.files[0]);
+});
+async function analyzeRecording(f){
+ if(!f)return;resetNetwork();const job=currentHAR;
  try{
   if(f.size>25000000)throw Error("O limite é 25 MB. Grave apenas a ação desejada.");
   const raw=await f.text();if(job!==currentHAR)return;
@@ -1139,8 +1230,10 @@ $("#harFile").onchange=async e=>{
  }catch(err){if(job===currentHAR)$("#harError").textContent=err instanceof SyntaxError?"O arquivo não é um HAR válido. Exporte novamente pela aba Rede.":err.message}
 };
 $("#harDemo").onclick=()=>{
- resetNetwork();
- renderNetwork({log:{entries:["page_view","page_view","generate_lead"].map((event,i)=>({startedDateTime:new Date(Date.UTC(2026,0,1,12,0,0,[0,350,7000][i])).toISOString(),request:{method:"GET",url:"https://www.google-analytics.com/g/collect?tid=G-EXEMPLO01&en="+event},response:{status:i===2?0:204}}))}},true)
+ const key=$("#testGoal").value||"view";
+ resetNetwork();clearGuide();$("#testGoal").value=key;refreshGuide();
+ const name={wa:"whatsapp",tel:"ligar",buy:"purchase",form:"generate_lead",view:"page_view"}[key];
+ renderNetwork({log:{entries:[name,name,key==="form"?"page_view":"generate_lead"].map((event,i)=>({startedDateTime:new Date(Date.UTC(2026,0,1,12,0,0,[0,350,7000][i])).toISOString(),request:{method:"GET",url:"https://www.google-analytics.com/g/collect?tid=G-EXEMPLO01&en="+event},response:{status:i===2?0:204}}))}},true)
 };
 </script><script src="./tag-account.js"></script></body>
 </html>
