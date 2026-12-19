@@ -183,11 +183,28 @@ nav svg{width:19px;height:19px}
 #webResult .signals .hit{color:var(--ok)}
 #webResult textarea{min-height:170px}
 [hidden]{display:none!important}
+#sales{scroll-margin-top:14px}
+#sales .stats div:nth-child(2) b{color:var(--high)}
+#sales .stats div:last-child b{color:var(--ok)}
+#sales .record{overflow-wrap:anywhere}
+#sales .record p{margin:6px 0}
+#sales .record small,#leadBox small{color:var(--mut);overflow-wrap:anywhere}
+.crm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+#sales input,#sales select,#leadBox input,#leadBox select,#leadBox textarea{display:block;border:1px solid var(--line);color:var(--ink);background:var(--bg);padding:10px;border-radius:9px;font:inherit;min-width:0;width:100%}
+#leadBox{width:min(640px,94vw);max-height:92dvh;padding:clamp(14px,3vw,28px);border:1px solid var(--line);border-radius:16px;color:var(--ink);background:var(--sf);font-size:14px}
+#leadBox::backdrop{background:#061429aa}
+#leadBox h2{margin:0}#leadBox label{display:block;font-weight:600;min-width:0;margin:12px 0 0}
+#leadBox label>*{font-weight:400!important;margin-top:5px}
+#leadBox details{margin:12px 0;cursor:pointer;overflow-wrap:anywhere}
+#leadBox textarea{min-height:92px}#leadBox #outreach{min-height:135px}
+#leadBox #removeLead{color:var(--crit)}
+@media(max-width:580px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{justify-content:center}#sales .stats{gap:5px}#sales .stats div{padding:7px;font-size:11px}}
+@media print{#sales,#leadBox{display:none!important}}
 </style>
 </head>
 <body>
 <main id="new">
-<aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
+<aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18M12 10v5"/></svg>Prospecção</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
 <header class="brand"><strong class="smallmark">TagAudit</strong><span class="eyebrow" style="margin:0">MKTek</span><a href="#cloud"><img hidden id="avatar" referrerpolicy="no-referrer" alt=""><span id="who">Minha conta</span></a></header>
 <div id="modes" aria-label="Tipo de análise">
 <button type="button" id="urlMode" aria-pressed="true">Página por URL</button>
@@ -235,6 +252,28 @@ nav svg{width:19px;height:19px}
 <div class="source"><button class="btn" id="localTab" aria-pressed="true">Neste navegador</button><button class="btn" hidden id="onlineTab" aria-pressed="false">Na nuvem</button></div><p id="scope">Os resumos ficam neste navegador até você excluí-los ou limpar os dados do site. Quem usa este perfil pode vê-los.</p>
 <div id="records"></div><div class="hrow"><small id="count" role="status"></small><button class="btn" id="erase">Apagar histórico local</button></div>
 </section>
+<section id="sales" class="coverage">
+<div class="eyebrow">COMERCIAL · NESTE NAVEGADOR</div>
+<div class="hrow"><h2>Prospecção</h2><button class="btn" id="csv">Exportar CSV</button></div>
+<p>Salve uma análise de página para acompanhar a conversa. Os registros ficam neste perfil do navegador, mesmo ao sair da conta. As datas organizam a lista, sem enviar mensagens ou notificações.</p>
+<div id="totals" class="stats"></div>
+<div class="crm-grid"><input id="findLead" type="search" aria-label="Buscar anunciante" placeholder="Buscar empresa ou página"><select id="phase" aria-label="Filtrar etapa"></select><select id="due" aria-label="Filtrar retorno"><option value="">Todos os retornos</option><option value="today">Hoje e atrasados</option><option value="later">Próximos</option><option value="none">Sem data</option></select></div>
+<p role="status" id="salesStatus"></p><div id="leadList"></div>
+</section>
+<dialog id="leadBox" aria-labelledby="leadTitle">
+<form id="leadForm"><div class="hrow"><h2 id="leadTitle">Oportunidade</h2><button type="button" class="btn" id="cancelLead">Fechar</button></div>
+<small id="leadSource"></small>
+<label>Anunciante<input id="company" required maxlength="100" placeholder="Nome da empresa"></label>
+<div class="crm-grid"><label>Etapa<select id="stage"></select></label><label>Próximo contato<input type="date" id="returnDate" max="9999-12-31"></label></div>
+<label>Próxima ação<input id="nextAction" maxlength="220" placeholder="Ex. Agendar uma reunião de 15 minutos"></label>
+<details><summary>Diagnóstico da página</summary><div id="leadEvidence"></div></details>
+<label>Mensagem para o anunciante<textarea id="outreach" maxlength="3000"></textarea></label>
+<button class="btn" type="button" id="copyLead">Copiar mensagem</button>
+<label>Notas internas<textarea id="privateNote" maxlength="2000" placeholder="Registre o que foi combinado. Evite dados sensíveis."></textarea></label>
+<small>Salvo apenas neste navegador. As notas entram no CSV, mas ficam fora da mensagem e do PDF.</small>
+<p role="status" id="editStatus"></p>
+<div class="hrow"><button class="btn pri" id="storeLead">Salvar oportunidade</button><button class="btn" type="button" id="removeLead">Excluir</button></div>
+</form></dialog>
 <div class="foot">
   <p><b>Como a nota é calculada.</b> Cada achado reduz a nota conforme a gravidade (crítico, alto, médio ou baixo) e o número de itens afetados, com efeito decrescente: um container muito problemático se aproxima de zero sem nunca ficar negativo. A análise é feita por regras fixas, então o mesmo container sempre gera o mesmo resultado.</p>
   <p><b>Limites.</b> O JSON mostra a configuração, não o que o site realmente envia. Regras de consentimento são heurísticas: uma CMP carregada fora do GTM não é vista aqui. Valide os achados no Tag Assistant e no DebugView do GA4 antes de alterar um cliente.</p>
@@ -661,8 +700,8 @@ function presentSite(url,s,local){
  const details=checks.map(([title,why,how],i)=>`<article><h3>${i+1}. ${esc(title)}</h3><p>${esc(why)}</p><div>${esc(how)}</div></article>`).join("");
  const title=`<div class="eyebrow">MKTek TagAudit · ${date}</div><h2>${esc(name)}</h2><p>${limit}</p>`;
  const box=$("#webResult");box.hidden=false;
- box.innerHTML=title+`<div class="btns"><button class="btn pri" id="webPdf">Salvar PDF</button><button class="btn" id="webCopy">Copiar abordagem</button><button class="btn" id="webClear">Limpar</button></div><h3>Sinais no HTML · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não identificado"}</span></div>`).join("")}</div><h2>Roteiro de validação</h2>${details}<h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><small id="copied" role="status"></small>`;
- $("#pitch").value=pitch;
+ box.innerHTML=title+`<div class="btns"><button class="btn pri" id="capture">Salvar oportunidade</button><button class="btn" id="webPdf">Salvar PDF</button><button class="btn" id="webCopy">Copiar abordagem</button><button class="btn" id="webClear">Limpar</button></div><p role="status" id="leadError"></p><h3>Sinais no HTML · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não identificado"}</span></div>`).join("")}</div><h2>Roteiro de validação</h2>${details}<h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><small id="copied" role="status"></small>`;
+ $("#pitch").value=pitch;$("#capture").onclick=()=>captureLead(name,local,found,checks);
  $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
  $("#webPdf").onclick=()=>{$("#paper").innerHTML=title+"<h3>Referências encontradas</h3><p>"+(found.map(([k,v])=>k+(v===true?"":" ("+esc(v)+")")).join(" · ")||"Nenhuma entre as pesquisadas.")+"</p><h2>Roteiro de validação</h2>"+details;document.body.classList.add("preview");window.print()};
  $("#webClear").onclick=()=>{box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
@@ -703,6 +742,84 @@ $("#sampleSite").onclick=()=>analyzeSite(publicDemo);
 $("#siteFile").onchange=e=>{const file=e.target.files[0];if(file)analyzeSite("",file);e.target.value=""};
 $('nav a[href="#res"]').onclick=e=>{e.preventDefault();const result=$("#web").hidden?$("#res"):$("#webResult");if(result.hidden){($("#web").hidden?$("#pick"):$("#site")).focus()}else result.scrollIntoView()};
 
+const leadKey="mktek.tagaudit.prospects.v1";
+const stages=["Novo","Contato feito","Reunião marcada","Proposta enviada","Ganho","Encerrado"];
+const localDay=()=>{const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const fmtDate=x=>x?x.split("-").reverse().join("/"):"Sem data";
+let editing=null;
+$("#phase").add(new Option("Todas as etapas",""));
+stages.forEach((s,i)=>{for(const k of ["#phase","#stage"])$(k).add(new Option(s,String(i)))});
+function leads(){
+ const data=JSON.parse(localStorage.getItem(leadKey)??"[]");
+ if(!Array.isArray(data)||data.some(x=>!x||!Number.isInteger(x.stage)||!stages[x.stage]||!["id","company","source","due","action","message","note","findings","tests","day","updated"].every(k=>typeof x[k]==="string")))throw Error();
+ return data;
+}
+const isOpen=x=>x.stage<4;
+const pending=x=>isOpen(x)&&x.due&&x.due<=localDay();
+function drawLeads(){
+ let all;
+ try{all=leads()}catch{$("#salesStatus").textContent="Histórico comercial indisponível. Confira as permissões de armazenamento.";$("#csv").disabled=true;return}
+ const status=$("#salesStatus"),list=$("#leadList");
+ $("#totals").innerHTML=`<div>Em aberto<b>${all.filter(isOpen).length}</b></div><div>Até hoje<b>${all.filter(pending).length}</b></div><div>Ganhos<b>${all.filter(x=>x.stage===4).length}</b></div>`;
+ const query=keyOf($("#findLead").value),phase=$("#phase").value,due=$("#due").value;
+ const visible=all.filter(x=>keyOf(x.company+" "+x.source).includes(query)&&(!phase||String(x.stage)===phase)&&(!due||(due==="today"?pending(x):isOpen(x)&&(due==="later"?x.due>localDay():!x.due))));
+ visible.sort((a,b)=>Number(isOpen(b))-Number(isOpen(a))||(a.due||"z").localeCompare(b.due||"z")||b.updated.localeCompare(a.updated));
+ $("#csv").disabled=!visible.length;$("#csv").textContent="Exportar CSV ("+visible.length+")";
+ $("#csv").onclick=()=>downloadLeads(visible);
+ status.textContent=!all.length?"Após analisar a URL ou o HTML, clique em “Salvar oportunidade”.":!visible.length?"Nenhuma oportunidade corresponde aos filtros.":"Retornos mais próximos primeiro. O CSV inclui os registros filtrados.";
+ list.replaceChildren();
+ for(const x of visible){
+  const el=document.createElement("article");el.className="record";
+  const dateLabel=!isOpen(x)?"Finalizado":pending(x)?(x.due===localDay()?"Hoje":"Atrasado")+" · "+fmtDate(x.due):fmtDate(x.due);
+  el.innerHTML=`<div class="hrow"><div><strong>${esc(x.company)}</strong><small>${esc(x.source)}</small></div><b style="color:var(--${pending(x)?"high":"mut"})">${esc(dateLabel)}</b></div><p><b>${stages[x.stage]}</b> · ${esc(x.action||"Sem próxima ação")}</p><button class="btn">Abrir oportunidade</button>`;
+  el.querySelector("button").onclick=()=>editLead(x);list.append(el);
+ }
+}
+function captureLead(source,local,found,checks){
+ try{
+  const prior=local?null:leads().find(x=>x.source===source);
+  if(prior&&!confirm("Já existe uma oportunidade para esta URL. Atualizar o diagnóstico ao salvar, mantendo a mensagem, a etapa e as notas anteriores?"))return;
+  editLead({id:crypto.randomUUID(),company:local?"":new URL(source).hostname.replace(/^www\./,""),source,stage:0,due:"",action:"Validar com o anunciante · "+checks[0][0],message:$("#pitch").value,note:"",updated:"",...prior,day:localDay(),findings:found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(", ")||"Sem sinais identificados",tests:checks.map(([a,b,c])=>a+" — "+b+" "+c).join("\n\n")});
+ }catch{$("#leadError").textContent="Não foi possível acessar o armazenamento local."}
+}
+function editLead(x){
+ editing=x;
+ $("#leadTitle").textContent=x.updated?"Editar oportunidade":"Nova oportunidade";
+ $("#leadSource").textContent=x.source+" · "+fmtDate(x.day);
+ $("#leadEvidence").textContent=x.findings+"\n\n"+x.tests;$("#leadEvidence").style.whiteSpace="pre-line";
+ $("#leadBox details").open=false;
+ for(const [id,val] of Object.entries({company:x.company,stage:x.stage,returnDate:x.due,nextAction:x.action,outreach:x.message,privateNote:x.note}))$("#"+id).value=val;
+ $("#editStatus").textContent="";$("#removeLead").hidden=!x.updated;
+ $("#leadBox").showModal();$("#leadBox").scrollTop=0;
+}
+function writeLead(item){
+ try{
+  const data=leads(),old=data.find(x=>x.id===editing.id);
+  if((old?.updated||"")!==editing.updated){$("#editStatus").textContent="Registro alterado em outra aba. Feche e abra novamente.";return}
+  const next=data.filter(x=>x.id!==editing.id);
+  if(item)next.push(item);
+  localStorage.setItem(leadKey,JSON.stringify(next));
+ }catch{$("#editStatus").textContent="Não foi possível salvar. Confira as permissões e o espaço do navegador.";return}
+ $("#leadBox").close();$("#findLead").value=$("#phase").value=$("#due").value="";
+ drawLeads();location.hash="sales";$("#sales").scrollIntoView();
+}
+$("#leadForm").onsubmit=e=>{
+ e.preventDefault();
+ const company=$("#company").value.trim();if(!company){$("#editStatus").textContent="Informe o anunciante.";return}
+ writeLead({...editing,company,stage:+$("#stage").value,due:$("#returnDate").value,action:$("#nextAction").value.trim(),message:$("#outreach").value,note:$("#privateNote").value,updated:new Date().toISOString()});
+};
+$("#cancelLead").onclick=()=>$("#leadBox").close();
+$("#removeLead").onclick=()=>{if(confirm("Excluir a oportunidade de "+editing.company+" deste navegador?"))writeLead(null)};
+$("#copyLead").onclick=async()=>{try{await navigator.clipboard.writeText($("#outreach").value);$("#editStatus").textContent="Mensagem copiada."}catch{$("#outreach").select();$("#editStatus").textContent="Copie a seleção pelo teclado."}};
+function downloadLeads(items){
+ const cell=v=>{let s=String(v);if(/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const rows=[["Anunciante","Origem","Data da análise","Etapa","Retorno","Próxima ação","Sinais","Roteiro","Mensagem","Notas internas"],...items.map(x=>[x.company,x.source,x.day,stages[x.stage],x.due,x.action,x.findings,x.tests,x.message,x.note])];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="TagAudit-"+localDay()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+for(const k of ["#phase","#due","#findLead"])$(k).oninput=drawLeads;
+window.addEventListener("storage",e=>{if(e.key===leadKey||!e.key)drawLeads()});
+window.addEventListener("focus",drawLeads);
+drawLeads();
 </script><script src="./tag-account.js"></script></body>
 </html>
 
