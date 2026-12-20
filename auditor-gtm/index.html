@@ -705,9 +705,12 @@ function jsonBoard(r){
 function siteBoard(s,review,partial,goal,focus){
  const rows=[];
  if(s.callCheck)rows.push([0,"Conferir o botão de ligação","O botão e a regra de medição parecem usar critérios diferentes. Teste a abertura da lista e o toque no número separadamente."]);
- for(const [title,why,how] of review.alerts)rows.push([/instalação mista/i.test(title)?1:0,title,why+" "+how]);
+ for(const [index,[title,why,how]] of review.alerts.entries()){
+ if(index===0&&review.urgent)rows.push([0,focus[0],focus[1]+" "+focus[2],true]);
+ else rows.push([/instalação mista/i.test(title)?1:0,title,why+" "+how]);
+ }
 
- rows.push([1,focus[0],focus[2],true]);
+ rows.push([1,review.objective[0],review.objective[2],!review.urgent]);
  if(partial)rows.push([3,"Configuração externa","A leitura não cobriu todos os scripts. Solicite a conferência do container ou teste pelo navegador."]);
  const platforms=[["Google Analytics 4",s.ga.length],["Google Ads",s.ads.length],["Google Tag Manager",s.gtm.length],["Meta Pixel",s.meta],["TikTok Pixel",s.tiktok]];
  for(const [name,v] of platforms)rows.push([v?2:3,name,v?"Há referência no código consultado. Confira o destino na análise técnica.":"Nenhuma referência visível nas fontes lidas. Verifique apenas se a empresa usa esta plataforma."]);
@@ -1062,7 +1065,7 @@ function presentSite(url,s,local){
  const review=installationReview(s,local);
  checks.unshift(...review.alerts);
  const sourceLines=evidence.slice();evidence.push(...review.info);
- let topics=[],priorities=[],details="",simple="";
+ let topics=[],priorities=[],details="",simple="",currentReview,currentChecks;
  function planFor(key){
  const [label,test,pattern]=testsByGoal[key];
  const [headline,signal,missing,expected]={
@@ -1077,21 +1080,51 @@ function presentSite(url,s,local){
  const first=[headline,why,signal?test:missing+" "+test];
  const platforms=[s.ga.length?"GA4":"",s.ads.length?"Google Ads":"",s.meta?"Meta":""].filter(Boolean);
  const destination=["Conferir o destino da medição",platforms.length?"Encontramos referências a "+platforms.join(", ")+".":"Os destinos da medição ainda precisam ser identificados.","Peça ao especialista que compare o destino do teste com a conta da empresa e confirme a ação registrada."];
- const risk=review.alerts.find(x=>/repetid|mesmo ID/i.test(x[0]))||review.alerts[0];
- const second=risk?businessFinding(risk):destination;
+ const consequence={
+ wa:"Se o clique virar contato no relatório, o custo por conversa pode parecer menor do que o real.",
+ tel:"Contar a abertura da lista como ligação pode inflar o volume de chamadas atribuídas à campanha.",
+ form:"Se tentativas inválidas entrarem no total de contatos, o custo por lead pode parecer menor.",
+ buy:"Uma venda registrada duas vezes pode inflar a receita atribuída aos anúncios e distorcer o retorno da campanha.",
+ view:"Visualizações repetidas podem inflar o tráfego e reduzir a taxa de conversão calculada por visualização."
+ }[key];
+ const rank=([title])=>{
+ if(title.startsWith("Conversão Ads"))return key==="view"?2:5;
+ if(title.startsWith("Configuração repetida"))return key==="view"&&title.includes("G-")?5:4;
+ if(title.startsWith("Carregador"))return 3;
+ if(title.includes("antiga do Ads"))return key==="view"?1:2;
+ if(title.includes("mista"))return 2;
+ return 1;
+ };
+ const ranked=[...review.alerts].sort((a,b)=>rank(b)-rank(a));
+ const risk=ranked[0];
+ const urgent=risk&&rank(risk)===5&&!(key==="tel"&&s.callCheck);
+ const link=risk?.[0].startsWith("Conversão Ads")?"Confirme primeiro se o rótulo corresponde à ação escolhida. ":"";
+ const impact=urgent?"Antes de avaliar a campanha":key==="tel"&&s.callCheck?"Revisar o botão de chamada":"Validar a medição";
+ const objective=[first[0],first[1]+" "+consequence,first[2]];
+ const technical=risk?[risk[0],risk[1],link+risk[2]]:destination;
+ const business=risk?businessFinding(risk):destination;
+ const duplicateImpact={wa:"Cliques duplicados podem reduzir artificialmente o custo por clique no WhatsApp.",tel:"Tentativas duplicadas podem inflar a quantidade de chamadas atribuídas aos anúncios.",form:"Contar duas vezes o mesmo formulário pode reduzir artificialmente o custo por lead.",buy:consequence,view:consequence}[key];
+ if(risk&&rank(risk)===2&&/mista|mesmo ID/.test(risk[0]))business[1]="Há referências a mais de uma instalação ou ação. Confirme a finalidade de cada uma antes de alterar o site.";
+ if(risk&&rank(risk)>=3){
+ business[0]=risk[0].startsWith("Conversão Ads")?"Verificar a contagem da conversão no Google Ads":key==="view"?"Conferir a contagem de visualizações":business[0];
+ business[1]=rank(risk)===3?"O carregador aparece mais de uma vez. Só um teste pode mostrar se o evento também se repete.":"O código contém referências repetidas. "+(urgent?duplicateImpact:"Confira se elas afetam o objetivo escolhido.");
+ business[2]=link+"Faça uma única ação de teste e conte os registros de cada destino.";
+ }
  const third=["Resultado esperado · "+label,"Compare o teste com o registro da empresa.",expected];
- topics=[first,second,third];
- priorities=[first,risk||destination,third];
- const all=[...priorities,...checks.filter(x=>x!==risk)];
+ topics=urgent?[business,first,third]:[objective,business,third];
+ priorities=urgent?[[business[0],technical[0]+" · "+technical[1]+" "+duplicateImpact,technical[2]],first,third]:[objective,technical,third];
+ const all=[...priorities,...ranked.slice(1),...checks.filter(x=>!review.alerts.includes(x))];
+ currentReview={alerts:ranked,urgent,impact,objective};
+ currentChecks=all;
  details=all.map(([title,why,how],i)=>`<article><h3>${i+1}. ${esc(title)}</h3><p>${esc(why)}</p><div>${esc(how)}</div></article>`).join("");
  }
- const risks=review.alerts.length+Number(!!s.callCheck);
- const summaryTitle=risks?"Pontos que merecem revisão":"O que vale confirmar";
+
+
  const simpleScope=local?"Análise de um arquivo salvo. Os códigos externos ficaram fora da verificação.":s.gtm.length>ok.length?"Leitura parcial. Não foi possível consultar todos os containers da página.":"Análise do código público da página e das configurações acessíveis.";
  const intro=`<div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><h2>Diagnóstico de medição</h2><p class="address">${esc(name)}</p>`;
  const visibleChannels=[s.wa&&"WhatsApp",s.phone&&"telefone",s.form&&"formulário"].filter(Boolean);
  const channelText=visibleChannels.length?"Pontos de contato identificados: "+visibleChannels.join(", ")+".":"A leitura não identificou links diretos de WhatsApp, telefone ou formulário. Esses recursos podem aparecer após uma interação.";
- const renderSimple=()=>`<div class="overview"><b>${summaryTitle}</b><p>${channelText}</p><p>${simpleScope} A análise não simulou contatos nem confirmou o envio de dados.</p></div><div class="priorities">${topics.map(([heading,why,how],i)=>`<article><span class="number">0${i+1}</span><div><h3>${esc(heading)}</h3><p>${esc(why)}</p><div><b>O que conferir</b> · ${esc(how)}</div></div></article>`).join("")}</div><div class="return"><b>Como saber se foi resolvido?</b><p>Peça um registro do teste com a data, a ação realizada, o resultado esperado e o que apareceu na plataforma. Se houver diferença, combine uma correção e um novo teste.</p></div>`;
+ const renderSimple=()=>`<div class="overview"><b>${currentReview.impact}</b><p>Ordem sugerida pelo impacto possível no objetivo. A análise não estima perda financeira.</p><p>${channelText}</p><p>${simpleScope} A análise não simulou contatos nem confirmou o envio de dados.</p></div><div class="priorities">${topics.map(([heading,why,how],i)=>`<article><span class="number">0${i+1}</span><div><h3>${esc(heading)}</h3><p>${esc(why)}</p><div><b>O que conferir</b> · ${esc(how)}</div></div></article>`).join("")}</div><div class="return"><b>Como saber se foi resolvido?</b><p>Peça um registro do teste com a data, a ação realizada, o resultado esperado e o que apareceu na plataforma. Se houver diferença, combine uma correção e um novo teste.</p></div>`;
  const glossary='<details class="gloss"><summary>Entenda os termos do relatório</summary><p><b>Tag</b> é um código que mede uma ação. O <b>GTM</b> organiza essas tags. O <b>GA4</b> mostra o comportamento dos visitantes. O <b>Google Ads</b> pode usar as ações registradas para avaliar campanhas.</p><p><b>Conversão</b> é uma ação escolhida como resultado, como um pedido confirmado. <b>Disparo</b> é a execução de uma tag e não comprova, por si só, uma venda.</p></details>';
  const paths=review.paths||[];
  const routeTitle="Onde cada código aparece";
@@ -1100,8 +1133,8 @@ function presentSite(url,s,local){
  const title=`<h2>Detalhes para o especialista</h2><p><b>${esc(scope)}</b></p>${sourceLines.map(line=>"<p>"+esc(line)+"</p>").join("")}${routeView}<h3>Código legado e sobreposição</h3><ul>${review.info.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul><p>${limit}</p>`;
  const signals=`<h3>Sinais encontrados · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não visto na análise"}</span></div>`).join("")}</div>`;
  const inventory=found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(" · ")||"Nenhuma referência entre os sinais pesquisados.";
- const panel=()=>siteBoard(s,review,local||ok.length<s.gtm.length,$("#siteGoal").value,priorities[0]);
- const request=()=>["Olá! Pode validar a medição desta página?",name,"Objetivo · "+testsByGoal[$("#siteGoal").value][0],...comparison.text,date+" · "+scope,"Prioridades",...priorities.map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,...(paths.length?[routeTitle,routeHelp,...paths.map(row=>row.join("\n"))]:[]),limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
+ const panel=()=>siteBoard(s,currentReview,local||ok.length<s.gtm.length,$("#siteGoal").value,priorities[0]);
+ const request=()=>["Olá! Pode validar a medição desta página?",name,"Objetivo · "+testsByGoal[$("#siteGoal").value][0],...comparison.text,date+" · "+scope,"Prioridades · "+currentReview.impact,...priorities.map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,...(paths.length?[routeTitle,routeHelp,...paths.map(row=>row.join("\n"))]:[]),limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
  const box=$("#webResult");box.hidden=false;
  box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
   <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
@@ -1127,7 +1160,7 @@ function presentSite(url,s,local){
  $("#webBoard").innerHTML=panel().screen;
  };
  $("#siteGoal").addEventListener("change",updateBoard);updateBoard();
- $("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],[...priorities,...checks.filter(x=>!priorities.includes(x))]);
+ $("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],currentChecks);
  $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
  $("#webPdf").onclick=()=>{
   $("#paper").innerHTML=intro+panel().paper+comparison.paper+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}${panel().appendix}</section>`;
