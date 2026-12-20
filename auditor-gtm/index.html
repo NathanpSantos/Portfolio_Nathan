@@ -292,7 +292,7 @@ nav svg{width:19px;height:19px}
 <p role="status" id="briefStatus"></p>
 </dialog>
 <main id="new">
-<aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18M12 10v5"/></svg>Prospecção</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
+<aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18M12 10v5"/></svg>Anunciantes</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
 <header class="brand"><strong class="smallmark">TagAudit</strong><span class="eyebrow" style="margin:0">MKTek</span><a href="#cloud"><img hidden id="avatar" referrerpolicy="no-referrer" alt=""><span id="who">Minha conta</span></a></header>
 <div id="modes" aria-label="Tipo de análise">
 <button type="button" id="urlMode" aria-pressed="true">Página por URL</button>
@@ -360,8 +360,9 @@ nav svg{width:19px;height:19px}
 </section>
 <section id="sales" class="coverage">
 <div class="eyebrow">COMERCIAL · NESTE NAVEGADOR</div>
-<div class="hrow"><h2>Prospecção</h2><button class="btn" id="csv">Exportar CSV</button></div>
-<p>Salve uma análise de página para acompanhar a conversa. Os registros ficam neste perfil do navegador, mesmo ao sair da conta. As datas organizam a lista, sem enviar mensagens ou notificações.</p>
+<div class="hrow"><h2>Anunciantes</h2><button class="btn pri" id="newClient">Cadastrar anunciante</button><button class="btn" id="csv">Exportar CSV</button></div>
+<form id="clientStart" hidden><label>Endereço da página pública<input id="clientUrl" required placeholder="empresa.com.br" maxlength="1500"></label><small>Uma oportunidade por URL. Parâmetros e fragmentos serão descartados.</small><div class="hrow"><button class="btn">Continuar</button></div><p role="status" id="urlFeedback"></p></form>
+<p>Cadastre uma página ou salve uma análise. Acompanhe até cinco diagnósticos salvos por URL. Os registros ficam neste perfil do navegador, mesmo ao sair da conta. As datas organizam a lista, sem enviar mensagens ou notificações.</p>
 <div id="totals" class="stats"></div>
 <div class="crm-grid"><input id="findLead" type="search" aria-label="Buscar anunciante" placeholder="Buscar empresa ou página"><select id="phase" aria-label="Filtrar etapa"></select><select id="due" aria-label="Filtrar retorno"><option value="">Todos os retornos</option><option value="today">Hoje e atrasados</option><option value="later">Próximos</option><option value="none">Sem data</option></select></div>
 <p role="status" id="salesStatus"></p><div id="leadList"></div>
@@ -1126,6 +1127,26 @@ function leads(){
 }
 const isOpen=x=>x.stage<4;
 const pending=x=>isOpen(x)&&x.due&&x.due<=localDay();
+$("#newClient").onclick=()=>{
+ const form=$("#clientStart");form.hidden=!form.hidden;
+ $("#newClient").textContent=form.hidden?"Cadastrar anunciante":"Cancelar cadastro";
+ if(!form.hidden)$("#clientUrl").focus();
+};
+$("#clientStart").onsubmit=e=>{
+ e.preventDefault();
+ let source;
+ try{
+ const raw=$("#clientUrl").value.trim(),u=new URL(raw.includes("://")?raw:"https://"+raw);
+ if(!["http:","https:"].includes(u.protocol)||u.port||u.username||u.password||!u.hostname.includes("."))throw Error();
+ u.protocol="https:";u.hash="";u.search="";source=u.href;
+ }catch{$("#urlFeedback").textContent="Informe um domínio público válido, sem credenciais ou porta.";return}
+ try{
+ const existing=leads().find(x=>x.source===source);
+ editLead(existing||{id:crypto.randomUUID(),source,company:new URL(source).hostname.replace(/^www\./,""),stage:0,day:localDay(),due:"",action:"Realizar a primeira análise",message:"",note:"",updated:"",findings:"Aguardando primeira análise",tests:"",waiting:true});
+ $("#newClient").click();$("#clientStart").reset();$("#urlFeedback").textContent="";
+ if(existing)$("#editStatus").textContent="Esta página já está cadastrada. Abrimos a oportunidade existente.";
+ }catch{$("#urlFeedback").textContent="Não foi possível abrir o cadastro neste navegador."}
+};
 function drawLeads(){
  let all;
  try{all=leads()}catch{$("#salesStatus").textContent="Histórico comercial indisponível. Confira as permissões de armazenamento.";$("#csv").disabled=true;return}
@@ -1142,14 +1163,24 @@ function drawLeads(){
   const el=document.createElement("article");el.className="record";
   const dateLabel=!isOpen(x)?"Finalizado":pending(x)?(x.due===localDay()?"Hoje":"Atrasado")+" · "+fmtDate(x.due):fmtDate(x.due);
   el.innerHTML=`<div class="hrow"><div><strong>${esc(x.company)}</strong><small>${esc(x.source)}</small></div><b style="color:var(--${pending(x)?"high":"mut"})">${esc(dateLabel)}</b></div><p><b>${stages[x.stage]}</b> · ${esc(x.action||"Sem próxima ação")}</p><button class="btn">Abrir oportunidade</button>`;
-  el.querySelector("button").onclick=()=>editLead(x);list.append(el);
+  el.querySelector("button").onclick=()=>editLead(x);
+ const summary=document.createElement("p");
+ summary.textContent=x.waiting?"Aguardando primeira análise":"Última análise salva em "+fmtDate(x.day)+" · "+(1+(x.past?.length||0))+" no histórico";
+ el.insertBefore(summary,el.querySelector("button"));
+ if(x.source.startsWith("https://")){
+ const btn=document.createElement("button");btn.className="btn";btn.style.margin="5px";btn.textContent=x.waiting?"Analisar página":"Reanalisar";
+ btn.onclick=()=>{$("#urlMode").click();$("#site").value=x.source;$("#siteForm").scrollIntoView();$("#siteForm").requestSubmit()};
+ el.append(btn)}
+ list.append(el);
  }
 }
 function captureLead(source,local,found,checks){
  try{
   const prior=local?null:leads().find(x=>x.source===source);
   if(prior&&!confirm("Já existe uma oportunidade para esta URL. Atualizar o diagnóstico ao salvar, mantendo a mensagem, a etapa e as notas anteriores?"))return;
-  editLead({id:crypto.randomUUID(),company:local?"":new URL(source).hostname.replace(/^www\./,""),source,stage:0,due:"",action:"Validar com o anunciante · "+checks[0][0],message:$("#pitch").value,note:"",updated:"",...prior,day:localDay(),findings:found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(", ")||"Sem sinais identificados",tests:checks.map(([a,b,c])=>a+" — "+b+" "+c).join("\n\n")});
+  editLead({id:crypto.randomUUID(),company:local?"":new URL(source).hostname.replace(/^www\./,""),source,stage:0,due:"",note:"",updated:"",...prior,waiting:false,past:prior&&!prior.waiting?[{day:prior.day,findings:prior.findings,tests:prior.tests},...(prior.past||[])].slice(0,4):[],
+ action:prior&&(!prior.waiting||prior.action!=="Realizar a primeira análise")?prior.action:"Validar com o anunciante · "+checks[0][0],
+ message:prior?.message||$("#pitch").value,day:localDay(),findings:found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(", ")||"Sem sinais identificados",tests:checks.map(([a,b,c])=>a+" — "+b+" "+c).join("\n\n")});
  }catch{$("#leadError").textContent="Não foi possível acessar o armazenamento local."}
 }
 function editLead(x){
@@ -1158,6 +1189,12 @@ function editLead(x){
  $("#leadSource").textContent=x.source+" · "+fmtDate(x.day);
  $("#leadEvidence").textContent=x.findings+"\n\n"+x.tests;$("#leadEvidence").style.whiteSpace="pre-line";
  $("#leadBox details").open=false;
+ $("#leadBox summary").textContent=x.waiting?"Diagnóstico pendente":"Histórico de diagnósticos ("+(1+(x.past?.length||0))+")";
+ for(const row of x.past||[]){
+ const d=document.createElement("details"),label=document.createElement("summary");
+ label.textContent="Análise anterior · "+fmtDate(row.day);
+ d.append(label,document.createTextNode(row.findings+"\n\n"+row.tests));$("#leadEvidence").append(d);
+ }
  for(const [id,val] of Object.entries({company:x.company,stage:x.stage,returnDate:x.due,nextAction:x.action,outreach:x.message,privateNote:x.note}))$("#"+id).value=val;
  $("#editStatus").textContent="";$("#removeLead").hidden=!x.updated;
  $("#leadBox").showModal();$("#leadBox").scrollTop=0;
@@ -1166,6 +1203,7 @@ function writeLead(item){
  try{
   const data=leads(),old=data.find(x=>x.id===editing.id);
   if((old?.updated||"")!==editing.updated){$("#editStatus").textContent="Registro alterado em outra aba. Feche e abra novamente.";return}
+  if(item&&!old&&item.source.startsWith("https://")&&data.some(x=>x.source===item.source)){$("#editStatus").textContent="Página cadastrada em outra aba. Reabra a oportunidade.";return}
   const next=data.filter(x=>x.id!==editing.id);
   if(item)next.push(item);
   localStorage.setItem(leadKey,JSON.stringify(next));
