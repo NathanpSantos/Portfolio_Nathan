@@ -63,8 +63,74 @@ function startCloud(client){
   $("#who").textContent=profile.full_name||profile.name||user?.email||"Minha conta";
   avatar.hidden=true;avatar.removeAttribute("src");
   if(/^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(profile.avatar_url||"")){avatar.onload=()=>avatar.hidden=false;avatar.src=profile.avatar_url}
-  if(old!==user?.id){remoteRows=[];$("#onlineTab").hidden=true;switchSource("local");version++;$("#remote").replaceChildren();notice("");if($("#sendCloud"))$("#sendCloud").disabled=false;setTimeout(list,0)}
+  if(old!==user?.id){clientSync(client,user);remoteRows=[];$("#onlineTab").hidden=true;switchSource("local");version++;$("#remote").replaceChildren();notice("");if($("#sendCloud"))$("#sendCloud").disabled=false;setTimeout(list,0)}
   update();
  });
 }
 
+
+function clientSync(client,user){
+ const sales=$("#sales");
+ $("#clientSync")?.dispose?.();
+ if(!user||!sales)return;
+ const box=document.createElement("details");box.id="clientSync";box.className="gloss";
+ box.innerHTML='<summary>Sincronizar anunciantes com minha conta</summary><p>Escolha uma página salva. Cada envio inclui empresa, URL, etapa, próxima ação e data de retorno. Notas, mensagens e diagnósticos ficam neste navegador. As cópias locais permanecem após sair.</p><label>Cadastro local<select id="syncChoice"></select></label><div class="hrow"><button class="btn" id="syncSend">Enviar para a conta</button><button class="btn" id="syncList">Ver cópias da conta</button></div><p role="status"></p><div id="syncRows"></div>';
+ sales.querySelector("#totals").before(box);
+ const choice=$("#syncChoice"),status=box.querySelector("[role=status]"),rows=$("#syncRows");
+ const refresh=()=>{
+ const selected=choice.value;
+ choice.replaceChildren(new Option("Selecione um anunciante",""));
+ try{for(const x of leads())if(x.source.startsWith("https://"))choice.add(new Option(x.company+" · "+x.source,x.id));choice.value=selected||""}catch{status.textContent="Armazenamento local indisponível."}
+ };
+ box.ontoggle=refresh;
+ const monitor=new MutationObserver(()=>{if(box.isConnected)refresh();else monitor.disconnect()});
+ box.dispose=()=>{monitor.disconnect();box.remove()};
+ monitor.observe($("#leadList"),{childList:true});refresh();
+ const table=()=>client.from("tag_clients");
+ const own=q=>q.eq("owner_id",user.id);
+ const fields="source,company,stage,due,action,revision";
+ const describe=x=>[x.company,x.source,stages[x.stage],fmtDate(x.due),x.action||"Sem próxima ação"].join(" · ");
+ let busy=false;
+ async function run(task){
+ if(busy||!box.isConnected)return;
+ busy=true;status.textContent="Consultando…";
+ try{await task()}catch{status.textContent="Não foi possível concluir. Atualize as cópias e confira sua conexão e a conta."}finally{busy=false}
+ }
+ async function list(){
+ const {data,error}=await own(table().select(fields)).order("company").limit(100);
+ if(error)throw error;
+ if(!box.isConnected)return;
+ rows.replaceChildren();
+ status.textContent=data.length?"Cópias da conta · até 100 por ordem de nome":"Nenhum cadastro na conta.";
+ for(const x of data){
+ const card=document.createElement("article");card.className="record";
+ const line=document.createElement("p");line.textContent=describe(x);line.style.overflowWrap="anywhere";card.append(line);
+ function button(label,task){const b=document.createElement("button");b.className="btn";b.textContent=label;b.onclick=()=>run(task);card.append(b)}
+ button("Trazer para este navegador",async()=>{
+ const all=leads(),old=all.find(y=>y.source===x.source);
+ if(!confirm((old?"Substituir os campos comerciais locais? Notas e histórico serão preservados.":"Salvar neste navegador?")+"\n"+describe(x))){status.textContent="Operação cancelada.";return}
+ const item={id:crypto.randomUUID(),day:localDay(),waiting:true,tests:"",findings:"Aguardando primeira análise",note:"",message:"",...old,company:x.company,source:x.source,stage:x.stage,due:x.due||"",action:x.action,updated:new Date().toISOString()};
+ localStorage.setItem(leadKey,JSON.stringify([...all.filter(y=>y.id!==item.id),item]));drawLeads();status.textContent="Cadastro salvo neste navegador.";
+ });
+ button("Excluir da conta",async()=>{
+ if(!confirm("Excluir somente a cópia da conta?\n"+describe(x))){status.textContent="Operação cancelada.";return}
+ const r=await own(table().delete()).eq("source",x.source).eq("revision",x.revision).select("source").single();
+ if(r.error)throw r.error;await list();
+ });
+ rows.append(card)
+ }
+ }
+ $("#syncList").onclick=()=>run(list);
+ $("#syncSend").onclick=()=>run(async()=>{
+ const x=leads().find(y=>y.id===choice.value);
+ if(!x){status.textContent="Selecione uma página salva no navegador.";return}
+ const {data,error}=await own(table().select(fields)).eq("source",x.source).maybeSingle();
+ if(error)throw error;
+ if(!box.isConnected)return;
+ if(!confirm("Conta "+(user.email||"conectada")+"\n"+(data?"Substituir esta cópia?\n"+describe(data)+"\n":"Enviar cadastro?\n")+"\nDados a enviar\n"+describe(x))){status.textContent="Operação cancelada.";return}
+ const values={company:x.company,action:x.action,stage:x.stage,due:x.due||null,revision:crypto.randomUUID()};
+ const q=data?own(table().update(values)).eq("source",x.source).eq("revision",data.revision):table().insert({...values,source:x.source,owner_id:user.id});
+ const saved=await q.select("source").single();if(saved.error)throw saved.error;
+ await list();status.textContent="Cadastro enviado para a conta.";
+ });
+}
