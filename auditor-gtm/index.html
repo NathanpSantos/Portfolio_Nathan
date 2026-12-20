@@ -970,6 +970,44 @@ function businessFinding(item){
  return ["Confirmar o que o site mede","O código da página, sozinho, não comprova que as visitas e os contatos chegam ao relatório correto.","Defina a ação mais importante para o negócio e peça uma demonstração dela, do clique até o registro na plataforma."];
 }
 
+function comparePage(url,date,s,review,found,ok){
+ const host=$("#pageCompare"),key="tagAudit.before.v1."+url;
+ const current={date,partial:!s.install||ok.length<s.gtm.length||ok.some(x=>!x.install),
+ alerts:[...new Set([...review.alerts.map(x=>x[0]),...(s.callCheck?["Clique de ligação"]:[])])],
+ signals:[...new Set(found.flatMap(([k,v])=>typeof v==="string"?v.split(", ").map(id=>k+" · "+id):[k]))]};
+ const result={text:[],paper:""};
+ let old;
+ try{old=JSON.parse(localStorage.getItem(key));
+ if(old&&!(typeof old.date==="string"&&[old.alerts,old.signals].every(a=>Array.isArray(a)&&a.every(x=>typeof x==="string"))))old=null;
+ }catch{old=null}
+ function draw(saved=false){
+ result.text=[];result.paper="";
+ if(old&&!saved){
+ const missing=old.partial||current.partial;
+ const groups=[
+ ["Alertas novos",current.alerts.filter(x=>!old.alerts.includes(x))],
+ ["Alertas que permanecem",current.alerts.filter(x=>old.alerts.includes(x))],
+ [missing?"Alertas sem reconfirmação":"Alertas que deixaram de aparecer",old.alerts.filter(x=>!current.alerts.includes(x))],
+ ["Sinais novos",current.signals.filter(x=>!old.signals.includes(x))],
+ ["Sinais que não reapareceram",old.signals.filter(x=>!current.signals.includes(x))]];
+ const heading="Antes e depois · "+old.date+" → "+date;
+ const note=(missing?"Leitura parcial em pelo menos uma análise. ":"")+"Comparamos tipos de alerta de instalação e ligação e sinais visíveis no código. Um alerta ausente pode indicar mudança de cobertura. Confirme a correção com um teste da ação.";
+ const lines=groups.map(([label,items])=>label+" ("+items.length+")"+(items.length?" · "+items.join(", "):""));
+ result.text=[heading,...lines,note];
+ result.paper='<section style="overflow-wrap:anywhere"><h3>'+esc(heading)+'</h3>'+lines.map(line=>'<p>'+esc(line)+'</p>').join("")+'<p>'+note+'</p></section>';
+ }
+ host.innerHTML=(result.paper||'<h3>Antes e depois</h3><p>'+(saved?'Referência salva. Analise esta URL novamente após os ajustes para comparar.':'Salve esta análise e volte à mesma URL após os ajustes.')+'</p>')+
+ '<small>A URL, a data, os títulos dos alertas e os sinais ficam neste navegador até você excluir a referência ou limpar os dados do site.</small><div class="hrow">'+
+ (old?'<button class="btn">Excluir referência</button>':'<button class="btn">Salvar como referência</button>')+'</div><small role="status"></small>';
+ host.querySelector("button").onclick=()=>{
+ try{
+ if(old){localStorage.removeItem(key);old=null;draw()}
+ else{localStorage.setItem(key,JSON.stringify(current));old=current;draw(true)}
+ }catch{host.querySelector("[role=status]").textContent="O navegador bloqueou a alteração. Confira o armazenamento local."}
+ };
+ }
+ draw();return result;
+}
 function presentSite(url,s,local){
  const groups=[
  ["Google Tag Manager",s.gtm.join(", ")],["Google Analytics 4",s.ga.join(", ")],["Google Ads",s.ads.join(", ")],["Carregador Google",s.google],["Meta Pixel",s.meta],["TikTok Pixel",s.tiktok],["dataLayer",s.layer],["Consentimento",s.consent],["Link de WhatsApp",s.wa],["Formulário",s.form],["Telefone",s.phone],["Evento de lead",s.lead],["Evento de compra",s.sale],["Nome de evento WhatsApp",s.waEvent]];
@@ -1015,24 +1053,25 @@ function presentSite(url,s,local){
  const signals=`<h3>Sinais encontrados · ${found.length} de ${groups.length}</h3><p>A contagem indica presença de referências. Não é uma nota de qualidade.</p><div class="signals">${groups.map(([key,v])=>`<div><b>${key}</b><span class="${v?"hit":""}">${v?(v===true?"Indício encontrado":esc(v)):"Não visto na análise"}</span></div>`).join("")}</div>`;
  const inventory=found.map(([k,v])=>k+(v===true?"":" ("+v+")")).join(" · ")||"Nenhuma referência entre os sinais pesquisados.";
  const panel=()=>siteBoard(s,review,local||ok.length<s.gtm.length,$("#siteGoal").value);
- const request=()=>["Olá! Pode validar a medição desta página?",name,describeGoal(),panel().first,date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,...(paths.length?[routeTitle,routeHelp,...paths.map(row=>row.join("\n"))]:[]),limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
+ const request=()=>["Olá! Pode validar a medição desta página?",name,describeGoal(),panel().first,...comparison.text,date+" · "+scope,"Prioridades",...checks.slice(0,3).map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,...(paths.length?[routeTitle,routeHelp,...paths.map(row=>row.join("\n"))]:[]),limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
  const box=$("#webResult");box.hidden=false;
  box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
   <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
- <div id="webBoard"></div><div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView">${simple}${routeView?`<details class="gloss"><summary>Onde cada código aparece</summary>${routeView.slice(routeView.indexOf("</h3>")+5)}</details>`:""}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
+ <div id="webBoard"></div>${local?"":'<section id="pageCompare" class="goalCard" aria-live="polite"></section>'}<div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView">${simple}${routeView?`<details class="gloss"><summary>Onde cada código aparece</summary>${routeView.slice(routeView.indexOf("</h3>")+5)}</details>`:""}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2>${details}</div>
  <p class="formatNote">O PDF inclui o resumo e a análise técnica. Para encaminhar uma mensagem, use “Pedir validação técnica”.</p>
  <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
  <div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
  const changeView=technical=>{for(const [id,active] of [["simple",!technical],["expert",technical]]){$("#"+id+"View").hidden=!active;$("#"+id+"Btn").setAttribute("aria-pressed",active)}};
  $("#simpleBtn").onclick=()=>changeView(false);$("#expertBtn").onclick=()=>changeView(true);
  $("#sendBrief").onclick=()=>prepareHandoff(request());
+ const comparison=local?{text:[],paper:""}:comparePage(url,date,s,review,found,ok);
  const describeGoal=attachGuide(url,s,local,box);
  const updateBoard=()=>$("#webBoard").innerHTML=panel().screen;
  $("#siteGoal").addEventListener("change",updateBoard);updateBoard();
  $("#pitch").value=pitch;$("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],checks);
  $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
  $("#webPdf").onclick=()=>{
-  $("#paper").innerHTML=intro+panel().paper+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}${panel().appendix}</section>`;
+  $("#paper").innerHTML=intro+panel().paper+comparison.paper+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}${panel().appendix}</section>`;
   document.body.classList.add("preview");window.print()
  };
  $("#webClear").onclick=()=>{if(guided){resetNetwork();clearGuide()}box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
