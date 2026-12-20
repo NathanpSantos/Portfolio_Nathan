@@ -225,7 +225,7 @@ nav svg{width:19px;height:19px}
 #brief{font:15px/1.55 system-ui;min-height:30vh;height:40dvh}
 #handoff .btn{font-size:14px}
 @media(max-width:560px){.handoffBar{gap:6px}.handoffBar button{width:100%;margin:0}.viewSwitch button{font-size:13px}.priorities article{gap:9px}}
-@page{size:A4;margin:16mm}
+@page{size:A4;margin:16mm;@bottom-left{content:"MKTek · TagAudit";font:9pt Arial;color:#38526b}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:9pt Arial;color:#38526b}}
 @media print{
  #handoff{display:none!important}
  #paper{overflow-wrap:anywhere}
@@ -405,7 +405,12 @@ const RULES=[
 {s:"alto",c:"Privacidade",t:"Consent Mode sem os sinais da versão 2",w:"O padrão de consentimento não declara ad_user_data e ad_personalization. O Google Ads pode limitar conversões e remarketing na Europa e em integrações que exigem v2.",f:"Inclua os quatro sinais (ad_storage, analytics_storage, ad_user_data, ad_personalization) no comando de consentimento padrão.",fn:c=>c.tags.filter(t=>{const h=html(t);return /consent['"]\s*,\s*['"]default/.test(h)&&!(/ad_user_data/.test(h)&&/ad_personalization/.test(h))}).map(t=>t.name)},
 {s:"alto",c:"Conversões",t:"Conversão disparando em todas as páginas",w:"Uma conversão ligada ao gatilho All Pages registra uma conversão a cada visita, e não a cada ação do usuário. Os relatórios e o lance automático são distorcidos.",f:"Troque o gatilho por um evento real: envio de formulário, página de obrigado ou clique no WhatsApp.",fn:c=>c.live.filter(t=>CONV(t)&&(t.firingTriggerId||[]).includes(ALLP)).map(t=>t.name)},
 {s:"alto",c:"Conversões",t:"Conversão que pode disparar várias vezes no mesmo evento",w:"Com a opção de disparo ilimitado, a mesma ação pode gerar mais de uma conversão.",f:"Defina Disparo da tag como “Uma vez por evento”, ou “Uma vez por página” se a conversão depender da página.",fn:c=>c.live.filter(t=>CONV(t)&&t.tagFiringOption==="UNLIMITED").map(t=>t.name)},
-{s:"alto",c:"Conversões",t:"Conversão do Google Ads sem Conversion Linker",w:"Sem o Conversion Linker, o gclid não é guardado em primeiro nível e parte das conversões deixa de ser atribuída ao anúncio.",f:"Crie a tag Conversion Linker e dispare em todas as páginas (ou após o consentimento).",fn:c=>{const a=c.live.filter(t=>t.type==="awct");return a.length&&!c.tags.some(t=>t.type==="gclidw")?["Há "+a.length+" tag(s) de conversão e nenhum Conversion Linker"]:[]}},
+{s:"medio",c:"Conversões",t:"Verificar cobertura da tag do Google para Ads",w:"A leitura não confirmou cobertura em todas as páginas para estes destinos. Uma tag do Google que já cobre o destino em todo o site pode dispensar o Conversion Linker separado.",f:"Confira o destino e os disparos nas páginas de entrada e conversão. Verifique plugins e código da página antes de adicionar outra tag.",fn:c=>{
+ const site=t=>t.firingTriggerId?.includes(ALLP)&&!t.blockingTriggerId?.length;
+ if(c.live.some(t=>t.type==="gclidw"&&site(t)))return [];
+ const ids=c.live.filter(t=>t.type==="googtag"&&site(t)).map(t=>p(t,"tagId")).filter(Boolean);
+ return c.live.filter(t=>t.type==="awct"&&!ids.includes("AW-"+String(p(t,"conversionId")||"").replace(/^AW-/,""))).map(t=>t.name||"Conversão Ads");
+}},
 {s:"alto",c:"Dados",t:"Código Google em HTML personalizado",w:"Uma configuração adicional pode repetir eventos se o destino e os disparos coincidirem.",f:"Compare os destinos e valide os eventos antes de retirar scripts.",fn:c=>c.live.filter(t=>/googletagmanager\.com\/gtag\/js|gtag\(\s*['"]config/.test(html(t))).map(t=>t.name)},
 {s:"alto",c:"Dados",t:"Gatilho de clique sem nenhuma condição",w:"Um gatilho que dispara em qualquer clique ou link gera eventos falsos e infla as métricas de interação.",f:"Adicione condições, como Click URL contém wa.me ou Click Classes igual ao botão desejado.",fn:c=>c.trg.filter(x=>/^(CLICK|LINK_CLICK)$/.test(x.type)&&!(x.filter||[]).length&&!(x.autoEventFilter||[]).length).map(x=>x.name)},
 {s:"alto",c:"Privacidade",t:"Possível dado pessoal enviado em eventos do GA4",w:"E-mail, telefone, CPF ou nome em parâmetros de evento violam os termos do Google Analytics e a LGPD.",f:"Remova esses parâmetros do GA4. Para anúncios, use conversões otimizadas com hash e consentimento.",fn:c=>c.tags.filter(t=>t.type==="gaawe"&&/e-?mail|cpf|phone|telefone|celular|\bnome\b/i.test(JSON.stringify(t.parameter||[]))).map(t=>t.name)},
@@ -417,7 +422,17 @@ const RULES=[
 {s:"medio",c:"Higiene",t:"Gatilhos que nenhuma tag usa",w:"Gatilhos órfãos confundem quem assume o container e escondem o que realmente está ativo.",f:"Exclua depois de confirmar que não são usados em grupos de gatilhos.",fn:c=>{const u=new Set(c.tags.flatMap(t=>[...(t.firingTriggerId||[]),...(t.blockingTriggerId||[])]));return c.trg.filter(x=>!u.has(x.triggerId)&&!c.trg.some(o=>o!==x&&JSON.stringify(o.parameter||"").includes('"'+x.triggerId+'"'))).map(x=>x.name)}},
 {s:"medio",c:"Dados",t:"ID de medição repetido à mão em várias tags",w:"O mesmo ID digitado em cada tag aumenta a chance de erro numa troca de propriedade ou ambiente de teste.",f:"Crie uma variável do tipo Constante com o ID e use-a em todas as tags.",fn:c=>{const a=c.live.filter(t=>/^G-[A-Z0-9]+$/.test(p(t,"measurementId")||p(t,"measurementIdOverride")||""));const ids=a.map(t=>p(t,"measurementId")||p(t,"measurementIdOverride")),seen=new Set(),dup=new Set();for(const id of ids){if(seen.has(id))dup.add(id);seen.add(id)}return a.filter((t,i)=>dup.has(ids[i])).map(t=>t.name)}},
 {s:"baixo",c:"Higiene",t:"Variáveis que ninguém usa",w:"Variáveis sem uso aumentam o tamanho do container e dificultam a manutenção.",f:"Exclua as que não aparecem em nenhuma tag, gatilho ou outra variável.",fn:c=>{const S=JSON.stringify([c.tags,c.trg,c.tpl]),vs=c.vars.map(v=>JSON.stringify(v));return c.vars.filter((v,i)=>{const r="{{"+v.name+"}}";return !S.includes(r)&&!vs.some((s,j)=>j!==i&&s.includes(r))}).map(v=>v.name)}},
-{s:"baixo",c:"Dados",t:"Eventos duplicados com os mesmos gatilhos",w:"Duas tags enviando o mesmo evento no mesmo momento contam a ação duas vezes.",f:"Mantenha uma e exclua a outra.",fn:c=>{const g=Object.create(null);c.live.filter(t=>t.type==="gaawe").forEach(t=>{const k=(p(t,"eventName")||"?")+"|"+(t.firingTriggerId||[]).slice().sort()+"|"+(p(t,"measurementIdOverride")||"");(g[k]=g[k]||[]).push(t.name)});return Object.values(g).filter(a=>a.length>1).map(a=>a.join(" = "))}},
+{s:"baixo",c:"Dados",t:"Possível repetição de eventos GA4",w:"Há tags com o mesmo evento, destino declarado e gatilhos. Exceções, consentimento e parâmetros podem alterar o que dispara.",f:"Faça uma única ação no Tag Assistant. Compare o destino e os envios antes de alterar as tags.",fn:c=>{
+ const groups=new Map();
+ for(const t of c.live.filter(t=>t.type==="gaawe")){
+ const event=p(t,"eventName"),id=p(t,"measurementIdOverride")||p(t,"measurementId")||p(t,"tagId");
+ if(!event||!id||!t.firingTriggerId?.length)continue;
+ const key=JSON.stringify([event,id,[...t.firingTriggerId].sort(),[...(t.blockingTriggerId||[])].sort()]);
+ if(!groups.has(key))groups.set(key,[]);
+ groups.get(key).push(t.name);
+ }
+ return [...groups.values()].filter(a=>a.length>1).map(a=>a.join(" / "));
+}},
 {s:"baixo",c:"Higiene",t:"Tags pausadas",w:"Tags pausadas há muito tempo viram ruído. Se ninguém lembra para que servem, ninguém sabe se pode apagar.",f:"Exclua o que for obsoleto e documente o que ficou pausado de propósito.",fn:c=>c.tags.filter(t=>t.paused).map(t=>t.name)},
 {s:"baixo",c:"Higiene",t:"Nomes genéricos ou de cópia",w:"Nomes como Tag 1 ou (cópia) não dizem o que a peça faz.",f:"Adote um padrão como Plataforma - Tipo - Detalhe, por exemplo GA4 - Evento - generate_lead.",fn:c=>[...c.tags,...c.trg,...c.vars].filter(x=>GEN.test((x.name||"").trim())).map(x=>x.name)},
 {s:"baixo",c:"Higiene",t:"Sem padrão consistente de nomenclatura",w:"Quando cada tag segue um estilo, buscar e auditar fica lento.",f:"Escolha um separador e uma ordem de campos e renomeie em lote.",fn:c=>{if(c.tags.length<8)return[];const m=Math.max(...[" - "," | ","_"," – ",": "].map(s=>c.tags.filter(t=>t.name.includes(s)).length));return m/c.tags.length<.6?["Só "+m+" de "+c.tags.length+" tags seguem o mesmo separador"]:[]}},
@@ -572,7 +587,7 @@ const goals=[
  ["Vendas online","online sales","Conclua uma compra de teste e recarregue a confirmação. Confira se o ID, a moeda e o valor correspondem a um único pedido.",[4,0,1]],
  ["Campanhas pagas","ad campaign attribution","Teste uma conversão, verifique o destino no Google Ads e compare a contagem com os registros da empresa.",[1,5,0]]
 ];
-const meanings=["legacy Universal Analytics","repeated GA4 ID","consent platform not detected","incomplete consent signals","conversion on all pages","conversion may repeat","linker not detected","GA4 in HTML","unfiltered clicks","possible personal data","risky HTML","no trigger","pixel consent unclear","event naming","form validation","unused triggers","hardcoded ID","unused variables","possible duplicate events","paused tags","generic names","naming inconsistency","missing folders","Meta HTML","many sitewide tags"];
+const meanings=["legacy Universal Analytics","repeated GA4 ID","consent platform not detected","incomplete consent signals","conversion on all pages","conversion may repeat","Ads coverage needs verification","GA4 in HTML","unfiltered clicks","possible personal data","risky HTML","no trigger","pixel consent unclear","event naming","form validation","unused triggers","hardcoded ID","unused variables","possible duplicate events","paused tags","generic names","naming inconsistency","missing folders","Meta HTML","many sitewide tags"];
 const planState=new WeakMap();
 function getPlan(){
  const s=planState.get(R),goal=goals[s.goal],signals=coverage(R.c),top=R.F.slice(0,3);
@@ -869,7 +884,8 @@ function inspectPage(raw){
  const scripts=Array.from(html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi),m=>m[0]).join("\n");
  const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi," ");
  const links=(markup.match(/<a\s[^>]*>/gi)||[]).join("\n");
- const codes=re=>[...new Set(scripts.match(re)||[])].slice(0,8);
+ const cleaned=scripts.replace(/^[ \t]*\/\/[^\r\n]*/gm,"").replace(/\/\*[\s\S]*?\*\//g,"");
+ const codes=re=>[...new Set(cleaned.match(re)||[])].slice(0,8);
  const gtm=codes(/\bGTM-[A-Z0-9]{4,18}\b/g),ga=codes(/\bG-[A-Z0-9]{5,16}\b/g),ads=codes(/\bAW-\d{5,16}\b/g);
  return {install:trackingCode(scripts),gtm,ga,ads,google:/googletagmanager\.com\/(gtm|gtag\/js)|\bgtag\s*\(/i.test(scripts),meta:/connect\.facebook\.net\/[^"']*?fbevents\.js|\bfbq\s*\(/i.test(scripts),tiktok:/analytics\.tiktok\.com\/i18n|\bttq\.load\s*\(/i.test(scripts),layer:/\bdataLayer\b/.test(scripts),consent:/['"]consent['"]\s*,\s*['"](?:default|update)['"]|ad_user_data|ad_personalization|cookiebot|onetrust|cookieyes/i.test(scripts),
  wa:/href\s*=\s*["']?(?:https?:\/\/(?:wa\.me|(?:api\.|web\.)?whatsapp\.com)\/|whatsapp:)/i.test(links),
@@ -913,9 +929,17 @@ function installationReview(s,local){
    }
   }
  }
+ const refs=[["HTML",...(s.directGA??(s.containers?.length?[]:s.ga)),...(s.directAds??(s.containers?.length?[]:s.ads))],...(s.containers||[]).filter(x=>x.ok).map(x=>[x.id,...x.ga,...x.ads])];
+ for(const [origin,...ids] of refs)for(const id of new Set(ids)){
+ if(!routes.has(id))routes.set(id,new Map());
+ const roles=routes.get(id);
+ if([...roles.values()].some(list=>list.includes(origin)))continue;
+ if(!roles.has("ID citado"))roles.set("ID citado",[]);
+ roles.get("ID citado").push(origin);
+ }
  const paths=Array.from(routes,([id,roles])=>{
-  const repeated=[...roles.values()].some(list=>list.length>1);
-  const note=repeated?"Referência repetida. Confira quantos eventos uma única ação gera.":roles.size>1?"Carregar e configurar são etapas distintas.":"Uma referência nas fontes lidas.";
+  const repeated=[...roles].some(([role,list])=>role!=="ID citado"&&list.length>1);
+  const note=repeated?"Referência repetida. Confira quantos eventos uma única ação gera.":roles.has("ID citado")?"A citação do ID não confirma disparo.":roles.size>1?"Carregar e configurar são etapas distintas.":"Uma referência nas fontes lidas.";
   return [id,...Array.from(roles,([role,list])=>role+" · "+count(list)),note];
  }).sort((a,b)=>Number(b.at(-1).startsWith("Referência"))-Number(a.at(-1).startsWith("Referência")));
  const installs=new Map(),actions=new Map();
@@ -1028,7 +1052,7 @@ function presentSite(url,s,local){
  const limit="As referências podem pertencer a outras páginas do mesmo site. A análise não executa as tags nem confirma disparos, recebimento ou atribuição. Um sinal ausente pode ser carregado depois.";
  const originInfo=containers.map(x=>x.ok?
   [x.id,...x.ga,...x.ads,x.events.length?"Eventos GA4: "+x.events.join(", "):"",x.conversions?"Tags de conversão Google Ads: "+x.conversions:""].filter(Boolean).join(" · "):x.id+" · leitura indisponível");
- const direct=[...(s.directGA||s.ga),...(s.directAds||s.ads)];
+ const direct=[...(s.directGA??(containers.length?[]:s.ga)),...(s.directAds??(containers.length?[]:s.ads))];
  const evidence=[...direct.length?["IDs diretos no HTML · "+direct.join(", ")]:[],...originInfo];
  if(s.callCheck)checks.unshift(["Prioridade · validar o clique de ligação","O GTM contém uma regra de clique em link com referência a “Ligar Agora”. A página usa esse texto em um botão.","Teste o botão e os links de telefone separadamente no Tag Assistant. Para medir intenção de ligação, avalie um gatilho de link com URL iniciada por tel:. Meça a abertura da lista de telefones à parte."]);
  if(s.waEvent&&!s.wa)checks.push(["WhatsApp · conferir disponibilidade","Há referência a um evento, mas não foi visto link direto de WhatsApp nesta página.","Confirme se o recurso está habilitado para este anunciante antes de propor ajustes."]);
