@@ -281,7 +281,14 @@ nav svg{width:19px;height:19px}
 @media screen and (max-width:800px){.states{grid-template-columns:repeat(2,minmax(0,1fr))}.diagnosisLine{grid-template-columns:1fr}.state{padding:10px}}
 @media print{#paper .board{margin:10px 0}#paper .state{background:white;padding:6px;font-size:9pt;border-radius:5px;color:var(--tone);border-color:#a1aec1}#paper .state b{font-size:14pt}#paper .diagnosisLine{font-size:9pt;padding:6px 0;grid-template-columns:150px 1fr;border-color:#d5dce7}#paper .diagnosisLine>span{font-size:8pt}#paper .board i{font-size:11px;min-width:14px;height:14px}}
 </style>
-</head>
+<style>
+#actionTracker summary{cursor:pointer;font-weight:700}
+#actionTracker summary span{color:var(--acc)}
+#actionTracker article{border-top:1px solid var(--line);padding:16px 0}
+#actionTracker .crm-grid label{font-size:14px;min-width:0}
+#actionTracker .crm-grid :is(input,select){box-sizing:border-box;display:block;font:inherit;font-weight:400;width:100%;min-width:0;max-width:none;padding:9px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#actionTracker input[type=checkbox]{width:auto}
+</style></head>
 <body>
 <dialog id="handoff" aria-labelledby="briefHeading">
 <form method="dialog"><div class="hrow"><h2 id="briefHeading">Pedir validação técnica</h2><button class="btn">Fechar</button></div></form>
@@ -553,7 +560,14 @@ function summ(){
 }
 function reportHTML(){
   const{F,score}=R,s=summ(),ag=esc($("#age").value||""),k=esc($("#cli").value||""),col={critico:"#C4122F",alto:"#C2500A",medio:"#8A6700",baixo:"#4E5F88"};
-  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Auditoria de GTM</title><style>body{font:15px/1.55 system-ui,sans-serif;max-width:800px;margin:0 auto;padding:32px 20px;color:#0F1B33}h1{font-size:26px}.s{font-size:44px;font-weight:700;margin:0}.f{border-left:5px solid #ccc;padding:2px 0 2px 14px;margin:18px 0;break-inside:avoid}li{color:#445}img{max-height:56px}</style></head><body>${LOGO?`<img src="${esc(LOGO)}" alt="">`:""}<p><b>${ag}</b> · ${new Date().toLocaleDateString("pt-BR")}</p><h1>Auditoria de Google Tag Manager${k?" – "+k:""}</h1><p class="s">${score}/100</p><h2>Resumo executivo</h2>${AI.r===R?`<p>${esc(AI.t)}</p>`:`<p>${esc(s.p1)}</p><p>${esc(s.p2)}</p>`}<h2>Próximos passos</h2><ol>${s.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><h2>Detalhamento</h2>${F.map(f=>`<div class="f" style="border-color:${col[f.s]}"><small style="color:${col[f.s]}"><b>${SEV[f.s].l}</b> · ${f.c}</small><h3>${esc(f.t)}</h3><p>${esc(f.w)}</p><p><b>Como corrigir:</b> ${esc(f.f)}</p><ul>${f.items.slice(0,15).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</body></html>`;
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Auditoria de GTM</title><style>body{font:15px/1.55 system-ui,sans-serif;max-width:800px;margin:0 auto;padding:32px 20px;color:#0F1B33}h1{font-size:26px}.s{font-size:44px;font-weight:700;margin:0}.f{border-left:5px solid #ccc;padding:2px 0 2px 14px;margin:18px 0;break-inside:avoid}li{color:#445}img{max-height:56px}</style><style>
+#actionTracker summary{cursor:pointer;font-weight:700}
+#actionTracker summary span{color:var(--acc)}
+#actionTracker article{border-top:1px solid var(--line);padding:16px 0}
+#actionTracker .crm-grid label{font-size:14px;min-width:0}
+#actionTracker .crm-grid :is(input,select){box-sizing:border-box;display:block;font:inherit;font-weight:400;width:100%;min-width:0;max-width:none;padding:9px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#actionTracker input[type=checkbox]{width:auto}
+</style></head><body>${LOGO?`<img src="${esc(LOGO)}" alt="">`:""}<p><b>${ag}</b> · ${new Date().toLocaleDateString("pt-BR")}</p><h1>Auditoria de Google Tag Manager${k?" – "+k:""}</h1><p class="s">${score}/100</p><h2>Resumo executivo</h2>${AI.r===R?`<p>${esc(AI.t)}</p>`:`<p>${esc(s.p1)}</p><p>${esc(s.p2)}</p>`}<h2>Próximos passos</h2><ol>${s.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><h2>Detalhamento</h2>${F.map(f=>`<div class="f" style="border-color:${col[f.s]}"><small style="color:${col[f.s]}"><b>${SEV[f.s].l}</b> · ${f.c}</small><h3>${esc(f.t)}</h3><p>${esc(f.w)}</p><p><b>Como corrigir:</b> ${esc(f.f)}</p><ul>${f.items.slice(0,15).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</body></html>`;
 }
 function extra(){
   const{F}=R,top=new Set(F.slice(0,3).map(f=>f.t)),box=document.createElement("section");
@@ -1039,6 +1053,68 @@ function comparePage(url,date,s,review,found,ok){
  }
  draw();return result;
 }
+function actionTracker(url,local){
+ const box=$("#actionTracker"),memory=new Map();
+ const phases=["Pendente","Em andamento","Aguardando validação","Concluída"];
+ const urgency=["Alta","Média","Baixa"];
+ let print=()=>"";
+ function show(goal,items){
+ const key="tagAudit.actions.v1."+goal+"."+url;
+ const label=testsByGoal[goal][0];
+ let saved=false,raw=null,list=[];
+ try{
+ raw=local?null:localStorage.getItem(key);
+ saved=raw!==null;
+ list=memory.get(key)||JSON.parse(raw||"[]");
+ if(!Array.isArray(list)||!list.every(t=>t&&typeof t.id==="string"&&typeof t.title==="string"&&typeof t.step==="string"&&typeof t.owner==="string"&&typeof t.due==="string"&&phases.includes(t.phase)&&urgency.includes(t.priority)))throw Error();
+ }catch{box.innerHTML="<summary>Plano de ação indisponível neste navegador</summary>";print=()=>"";return}
+ const active=items.map(([title,why,step],i)=>{
+ const id=JSON.stringify([title,why,step]);
+ return list.find(t=>t.id===id)||{id,title,step,owner:"",priority:i===0?"Alta":"Média",phase:phases[0],due:""};
+ });
+ const past=list.filter(t=>!active.some(x=>x.id===t.id)&&(t.owner||t.due||t.phase!==phases[0]||t.edited));
+ list=[...active,...past];memory.set(key,list);
+ box.innerHTML='<summary>Plano de ação · '+esc(label)+' <span></span></summary><small>'+(local?"Rascunho disponível apenas nesta análise do arquivo.":"Ao salvar, este plano fica no navegador para esta página e objetivo, mesmo após sair da conta. As alterações seguintes são salvas automaticamente.")+' A conclusão é informada pela equipe. Use a reanálise para conferir o resultado.</small><div class="taskRows"></div><div class="hrow"></div><p role="status"></p><label><input type="checkbox"> Incluir tarefas atuais no PDF, sem responsáveis</label>';
+ const status=box.querySelector("[role=status]"),controls=box.querySelector(".hrow"),rows=box.querySelector(".taskRows");
+ const include=box.querySelector("input");
+ const late=t=>t.due&&t.due<localDay()&&t.phase!==phases[3];
+ const progress=()=>{box.querySelector("summary span").textContent=" · "+active.filter(t=>t.phase===phases[3]).length+" de "+active.length+" concluídas"+(active.some(late)?" · "+active.filter(late).length+" em atraso":"")};
+ function write(remove=false){
+ try{
+ if(localStorage.getItem(key)!==raw){status.textContent="O plano mudou em outra aba. Reanalise antes de salvar.";return}
+ if(remove){localStorage.removeItem(key);memory.delete(key);show(goal,items);return}
+ const value=JSON.stringify(list);
+ localStorage.setItem(key,value);raw=value;saved=true;buttons();status.textContent="Plano salvo neste navegador.";
+ }catch{status.textContent="Não foi possível salvar. As mudanças estão apenas nesta tela."}
+ }
+ function buttons(){
+ controls.replaceChildren();if(local)return;
+ const btn=document.createElement("button");btn.className="btn";btn.type="button";btn.textContent=saved?"Excluir plano":"Salvar plano";
+ btn.onclick=()=>{if(!saved)write();else if(confirm("Excluir deste navegador o plano de "+label+" desta página, incluindo tarefas anteriores?"))write(true)};
+ controls.append(btn);
+ }
+ list.forEach((t,i)=>{
+ if(i===active.length)rows.insertAdjacentHTML("beforeend","<h3>Tarefas anteriores</h3><small>O diagnóstico mudou. Confira estas tarefas separadamente antes de encerrá-las.</small>");
+ const card=document.createElement("article");
+ card.innerHTML='<b>'+esc(t.title)+'</b><p>'+esc(t.step)+'</p><div class="crm-grid"></div><small></small>';
+ const update=()=>{card.querySelector("small").textContent=late(t)?"Prazo vencido · "+fmtDate(t.due):"";progress()};
+ for(const [field,name,type] of [["owner","Responsável","text"],["due","Prazo","date"],["priority","Prioridade",urgency],["phase","Andamento",phases]]){
+ const l=document.createElement("label");l.textContent=name;
+ const input=document.createElement(Array.isArray(type)?"select":"input");
+ if(Array.isArray(type))type.forEach(v=>input.add(new Option(v,v)));
+ else{input.type=type;if(type==="text"){input.maxLength=70;input.placeholder="Equipe ou função"}else input.max="9999-12-31"}
+ input.value=t[field];input.name=field;
+ input.oninput=()=>{t[field]=input.value;t.edited=true;update();if(saved)write();else if(!local)status.textContent="Rascunho. Selecione Salvar plano para manter as alterações."};
+ l.append(input);card.querySelector("div").append(l)
+ }
+ rows.append(card);update();
+ });
+ buttons();progress();
+ print=()=>include.checked?'<section class="technical"><h2>Plano de ação · '+esc(label)+'</h2><p>Andamento informado pela equipe. A conclusão depende da validação dos resultados.</p>'+active.slice().sort((a,b)=>urgency.indexOf(a.priority)-urgency.indexOf(b.priority)).map(t=>'<article><h3>'+esc(t.title)+'</h3><p>'+esc(t.step)+'</p><b>Prioridade '+esc(t.priority.toLowerCase())+' · '+esc(t.phase)+' · '+esc(fmtDate(t.due))+(late(t)?" · Em atraso":"")+'</b></article>').join("")+'</section>':"";
+ }
+ return {show,paper:()=>print()};
+}
+
 function presentSite(url,s,local){
  const groups=[
  ["Google Tag Manager",s.gtm.join(", ")],["Google Analytics 4",s.ga.join(", ")],["Google Ads",s.ads.join(", ")],["Carregador Google",s.google],["Meta Pixel",s.meta],["TikTok Pixel",s.tiktok],["dataLayer",s.layer],["Consentimento",s.consent],["Link de WhatsApp",s.wa],["Formulário",s.form],["Telefone",s.phone],["Evento de lead",s.lead],["Evento de compra",s.sale],["Nome de evento WhatsApp",s.waEvent]];
@@ -1138,7 +1214,7 @@ function presentSite(url,s,local){
  const box=$("#webResult");box.hidden=false;
  box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
   <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
- <div id="webBoard"></div>${local?"":'<section id="pageCompare" class="goalCard" aria-live="polite"></section>'}<div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><div id="simpleView"><div id="goalSummary"></div>${routeView?`<details class="gloss"><summary>Onde cada código aparece</summary>${routeView.slice(routeView.indexOf("</h3>")+5)}</details>`:""}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2><div id="goalSteps"></div></div>
+ <div id="webBoard"></div>${local?"":'<section id="pageCompare" class="goalCard" aria-live="polite"></section>'}<div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><details class="goalCard" id="actionTracker"></details><div id="simpleView"><div id="goalSummary"></div>${routeView?`<details class="gloss"><summary>Onde cada código aparece</summary>${routeView.slice(routeView.indexOf("</h3>")+5)}</details>`:""}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2><div id="goalSteps"></div></div>
  <p class="formatNote">O PDF inclui o resumo e a análise técnica. Para encaminhar uma mensagem, use “Pedir validação técnica”.</p>
  <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
  <div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
@@ -1146,11 +1222,12 @@ function presentSite(url,s,local){
  $("#simpleBtn").onclick=()=>changeView(false);$("#expertBtn").onclick=()=>changeView(true);
  $("#sendBrief").onclick=()=>prepareHandoff(request());
  const comparison=local?{text:[],paper:""}:comparePage(url,date,s,review,found,ok);
+ const tracker=actionTracker(url,local);
  const describeGoal=attachGuide(url,s,local,box);
  let lastPitch="";
  const updateBoard=()=>{
  const key=$("#siteGoal").value;
- planFor(key);
+ planFor(key);tracker.show(key,priorities);
  const question={wa:"quantos cliques no WhatsApp viram conversas?",tel:"como vocês separam o toque no telefone de uma ligação atendida?",form:"os formulários com erro ficam fora da contagem de contatos?",buy:"cada pedido aparece uma única vez e com o valor correto?",view:"cada visita gera uma única visualização por página aberta em cada destino?"}[key];
  const draft="Ao revisar "+(local?"a página":name)+", fiquei com uma dúvida sobre a medição. "+question[0].toUpperCase()+question.slice(1)+" Posso apresentar um teste para conferir isso com vocês?";
  if($("#pitch").value===lastPitch){$("#pitch").value=draft;lastPitch=draft}
@@ -1163,7 +1240,7 @@ function presentSite(url,s,local){
  $("#capture").onclick=()=>captureLead(name,local,[...found,...evidence.map(line=>[line,true])],currentChecks);
  $("#webCopy").onclick=async()=>{const field=$("#pitch");try{await navigator.clipboard.writeText(field.value);$("#copied").textContent="Abordagem copiada."}catch{field.select();$("#copied").textContent="Texto selecionado. Copie pelo teclado."}};
  $("#webPdf").onclick=()=>{
-  $("#paper").innerHTML=intro+panel().paper+comparison.paper+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}${panel().appendix}</section>`;
+  $("#paper").innerHTML=intro+panel().paper+comparison.paper+"<p><b>Objetivo escolhido</b> · "+esc(describeGoal())+"</p>"+simple+`<section class="technical"><div class="reporthead"><b>MKTek · TagAudit</b><span>${esc(date)}</span></div><p class="address">${esc(name)}</p>${title}<h3>Referências encontradas</h3><p>${esc(inventory)}</p><h2>Roteiro de validação</h2>${details}${panel().appendix}</section>`+tracker.paper();
   document.body.classList.add("preview");window.print()
  };
  $("#webClear").onclick=()=>{if(guided){resetNetwork();clearGuide()}box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
