@@ -282,6 +282,7 @@ nav svg{width:19px;height:19px}
 @media print{#paper .board{margin:10px 0}#paper .state{background:white;padding:6px;font-size:9pt;border-radius:5px;color:var(--tone);border-color:#a1aec1}#paper .state b{font-size:14pt}#paper .diagnosisLine{font-size:9pt;padding:6px 0;grid-template-columns:150px 1fr;border-color:#d5dce7}#paper .diagnosisLine>span{font-size:8pt}#paper .board i{font-size:11px;min-width:14px;height:14px}}
 </style>
 <style>
+#workDesk .crm-grid label{min-width:0}#workDesk .record{overflow-wrap:anywhere}#workDesk select{max-width:none}#workDesk [hidden]{display:none!important}
 #actionTracker summary{cursor:pointer;font-weight:700}
 #actionTracker summary span{color:var(--acc)}
 #actionTracker article{border-top:1px solid var(--line);padding:16px 0}
@@ -370,6 +371,17 @@ nav svg{width:19px;height:19px}
 <div class="hrow"><h2>Anunciantes</h2><button class="btn pri" id="newClient">Cadastrar anunciante</button><button class="btn" id="csv">Exportar CSV</button></div>
 <form id="clientStart" hidden><label>Endereço da página pública<input id="clientUrl" required placeholder="empresa.com.br" maxlength="1500"></label><small>Uma oportunidade por URL. Parâmetros e fragmentos serão descartados.</small><div class="hrow"><button class="btn">Continuar</button></div><p role="status" id="urlFeedback"></p></form>
 <p>Cadastre uma página ou salve uma análise. Acompanhe até cinco diagnósticos salvos por URL. Os registros ficam neste perfil do navegador, mesmo ao sair da conta. As datas organizam a lista, sem enviar mensagens ou notificações.</p>
+<details id="workDesk" class="goalCard">
+<summary style="cursor:pointer;font-weight:700">Planos de ação · <span id="workCount"></span></summary>
+<small>Planos salvos neste navegador, inclusive de páginas sem cadastro. Os prazos mais próximos aparecem primeiro. As tarefas anteriores ficam em um filtro separado.</small>
+<div class="crm-grid">
+<label>Buscar<input type="search" id="workSearch" placeholder="Empresa, URL, responsável ou tarefa"></label>
+<label>Andamento<select id="workPhase"><option value="open">Em aberto</option><option value="">Todas as atuais</option><option>Pendente</option><option>Em andamento</option><option>Aguardando validação</option><option>Concluída</option><option value="past">Tarefas anteriores</option></select></label>
+<label>Prazo<select id="workDue"><option value="">Todos os prazos</option><option value="late">Em atraso</option><option value="today">Hoje</option><option value="next">Futuros</option><option value="none">Sem prazo</option></select></label>
+<label>Prioridade<select id="workRank"><option value="">Todas</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
+</div>
+<div class="hrow"><button type="button" class="btn" id="resetWork">Limpar filtros</button><span id="workStatus" role="status"></span></div>
+<div id="workItems"></div><button type="button" class="btn" id="moreWork" hidden>Mostrar mais tarefas</button></details>
 <div id="totals" class="stats"></div>
 <div class="crm-grid"><input id="findLead" type="search" aria-label="Buscar anunciante" placeholder="Buscar empresa ou página"><select id="phase" aria-label="Filtrar etapa"></select><select id="due" aria-label="Filtrar retorno"><option value="">Todos os retornos</option><option value="today">Hoje e atrasados</option><option value="later">Próximos</option><option value="none">Sem data</option></select></div>
 <p role="status" id="salesStatus"></p><div id="leadList"></div>
@@ -1077,14 +1089,19 @@ function actionTracker(url,local){
  box.innerHTML='<summary>Plano de ação · '+esc(label)+' <span></span></summary><small>'+(local?"Rascunho disponível apenas nesta análise do arquivo.":"Ao salvar, este plano fica no navegador para esta página e objetivo, mesmo após sair da conta. As alterações seguintes são salvas automaticamente.")+' A conclusão é informada pela equipe. Use a reanálise para conferir o resultado.</small><div class="taskRows"></div><div class="hrow"></div><p role="status"></p><label><input type="checkbox"> Incluir tarefas atuais no PDF, sem responsáveis</label>';
  const status=box.querySelector("[role=status]"),controls=box.querySelector(".hrow"),rows=box.querySelector(".taskRows");
  const include=box.querySelector("input");
+ box.refreshSaved=changed=>{
+ if(local)return;
+ if(changed)memory.delete(changed);else memory.clear();
+ if(!changed||changed===key){const checked=include.checked;show(goal,items);box.querySelector("input[type=checkbox]")?.toggleAttribute("checked",checked)}
+ };
  const late=t=>t.due&&t.due<localDay()&&t.phase!==phases[3];
  const progress=()=>{box.querySelector("summary span").textContent=" · "+active.filter(t=>t.phase===phases[3]).length+" de "+active.length+" concluídas"+(active.some(late)?" · "+active.filter(late).length+" em atraso":"")};
  function write(remove=false){
  try{
  if(localStorage.getItem(key)!==raw){status.textContent="O plano mudou em outra aba. Reanalise antes de salvar.";return}
- if(remove){localStorage.removeItem(key);memory.delete(key);show(goal,items);return}
+ if(remove){localStorage.removeItem(key);memory.delete(key);show(goal,items);drawWork();return}
  const value=JSON.stringify(list);
- localStorage.setItem(key,value);raw=value;saved=true;buttons();status.textContent="Plano salvo neste navegador.";
+ localStorage.setItem(key,value);raw=value;saved=true;buttons();drawWork();status.textContent="Plano salvo neste navegador.";
  }catch{status.textContent="Não foi possível salvar. As mudanças estão apenas nesta tela."}
  }
  function buttons(){
@@ -1377,7 +1394,7 @@ function writeLead(item){
   localStorage.setItem(leadKey,JSON.stringify(next));
  }catch{$("#editStatus").textContent="Não foi possível salvar. Confira as permissões e o espaço do navegador.";return}
  $("#leadBox").close();$("#findLead").value=$("#phase").value=$("#due").value="";
- drawLeads();location.hash="sales";$("#sales").scrollIntoView();
+ drawLeads();drawWork();location.hash="sales";$("#sales").scrollIntoView();
 }
 $("#leadForm").onsubmit=e=>{
  e.preventDefault();
@@ -1404,6 +1421,69 @@ const testsByGoal={
  view:["Visita à página","Recarregue a página uma vez. Procure uma visualização por destino e verifique se a navegação não foi contada duas vezes.",/^page_?view$/i]
 };
 const goalOptions=Object.entries(testsByGoal).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join("");
+const planPrefix="tagAudit.actions.v1.";
+let workLimit=15;
+function drawWork(){
+ const list=$("#workItems"),status=$("#workStatus"),today=localDay(),all=[];
+ let skipped=0;
+ try{
+ const names=new Map(leads().map(x=>[x.source,x.company]));
+ for(const key of Object.keys(localStorage)){
+ if(!key.startsWith(planPrefix))continue;
+ const rest=key.slice(planPrefix.length),i=rest.indexOf("."),goal=rest.slice(0,i),url=rest.slice(i+1);
+ if(!Object.hasOwn(testsByGoal,goal))continue;
+ try{
+ const raw=localStorage.getItem(key),tasks=JSON.parse(raw);
+ if(!Array.isArray(tasks)||tasks.some(t=>!t||!["id","title","step","owner","due","phase","priority"].every(k=>typeof t[k]==="string")))throw Error();
+ tasks.forEach((t,n)=>all.push({t,key,raw,n,url,goal,company:names.get(url)||url,past:n>=3,open:t.phase!=="Concluída"}));
+ }catch{skipped++}
+ }
+ }catch{list.replaceChildren();$("#workCount").textContent="armazenamento indisponível";return}
+ const late=x=>x.open&&x.t.due&&x.t.due<today;
+ const active=all.filter(x=>!x.past&&x.open);
+ $("#workCount").textContent=active.length+" em aberto · "+active.filter(late).length+" em atraso";
+ const q=keyOf($("#workSearch").value),phase=$("#workPhase").value,due=$("#workDue").value,rank=$("#workRank").value;
+ const visible=all.filter(x=>{
+ const t=x.t;
+ return (phase==="past"?x.past:!x.past&&(phase==="open"?x.open:!phase||phase===t.phase))&&(!rank||rank===t.priority)&&
+ (!due||(due==="late"?late(x):due==="today"?t.due===today:due==="next"?t.due>today:!t.due))&&
+ keyOf([x.company,x.url,t.owner,t.title,testsByGoal[x.goal][0]].join(" ")).includes(q)
+ });
+ const ranks=["Alta","Média","Baixa"];
+ visible.sort((a,b)=>Number(b.open)-Number(a.open)||(a.t.due||"z").localeCompare(b.t.due||"z")||ranks.indexOf(a.t.priority)-ranks.indexOf(b.t.priority)||a.company.localeCompare(b.company));
+ status.textContent=(!all.length?"Salve um plano após analisar uma URL.":visible.length?"Exibindo "+Math.min(workLimit,visible.length)+" de "+visible.length:"Nenhuma tarefa neste filtro.")+(skipped?" Há planos que não puderam ser lidos.":"");
+ $("#moreWork").hidden=visible.length<=workLimit;
+ list.replaceChildren();
+ for(const x of visible.slice(0,workLimit)){
+ const t=x.t,card=document.createElement("article");card.className="record";
+ card.innerHTML=`<div class="hrow"><b>${esc(x.company)}</b><strong style="color:var(--${late(x)?"crit":"acc"})">${late(x)?"Em atraso · ":""}${esc(fmtDate(t.due))}</strong></div><small>${esc(testsByGoal[x.goal][0])} · ${esc(x.url)}</small><p><b>${esc(t.title)}</b></p><p>${esc(t.phase)} · Prioridade ${esc(t.priority.toLowerCase())} · ${esc(t.owner||"Sem responsável")}</p><details><summary style="cursor:pointer">Ver instruções e editar</summary><p>${esc(t.step)}</p><form><div class="crm-grid"></div><button class="btn pri" style="margin-top:12px">Salvar tarefa</button><small role="status"></small></form></details>`;
+ const form=card.querySelector("form");
+ for(const [k,label,kind] of [["owner","Responsável","text"],["due","Prazo","date"],["priority","Prioridade",ranks],["phase","Andamento",["Pendente","Em andamento","Aguardando validação","Concluída"]]]){
+ const l=document.createElement("label");l.textContent=label;
+ const input=document.createElement(Array.isArray(kind)?"select":"input");
+ if(Array.isArray(kind))kind.forEach(v=>input.add(new Option(v,v)));else{input.type=kind;if(kind==="text")input.maxLength=70;else input.max="9999-12-31"}
+ input.name=k;input.value=t[k];l.append(input);form.querySelector("div").append(l)
+ }
+ form.onsubmit=e=>{
+ e.preventDefault();
+ try{
+ if(localStorage.getItem(x.key)!==x.raw){form.querySelector("small").textContent="Plano alterado. Atualize a lista antes de editar.";return}
+ const tasks=JSON.parse(x.raw);Object.assign(tasks[x.n],Object.fromEntries(new FormData(form)),{edited:true});
+ localStorage.setItem(x.key,JSON.stringify(tasks));
+ $("#actionTracker")?.refreshSaved?.(x.key);
+ drawWork();status.textContent="Tarefa salva. "+status.textContent;
+ }catch{form.querySelector("small").textContent="Não foi possível salvar neste navegador."}
+ };
+ list.append(card)
+ }
+}
+for(const id of ["workSearch","workPhase","workDue","workRank"])$("#"+id).oninput=()=>{workLimit=15;drawWork()};
+$("#resetWork").onclick=()=>{for(const el of document.querySelectorAll("#workDesk>.crm-grid :is(input,select)"))el.value=el.id==="workPhase"?"open":"";workLimit=15;drawWork()};
+$("#moreWork").onclick=()=>{workLimit+=15;drawWork()};
+$("#workDesk").ontoggle=drawWork;
+window.addEventListener("storage",e=>{if(!e.key||e.key.startsWith(planPrefix)||e.key===leadKey){$("#actionTracker")?.refreshSaved?.(e.key);drawWork()}});
+drawWork();
+
 let guided=null,networkSample=null;
 function refreshGuide(){
  const select=$("#testGoal"),goal=testsByGoal[select.value];
