@@ -727,7 +727,10 @@ function eventsBoard(events,loaders,focused,legacy,failed,repeat){
  if(loaders.length)rows.push([2,"Carregadores","A gravação registra pedidos de carregamento. Isso não confirma execução."]);
  for(const product of ["GA4","Google Ads","Meta"]){
   const observed=events.filter(e=>e.product===product);
-  if(observed.length)rows.push([2,product,"Há tentativas de envio na gravação. Confira os destinos e o resultado HTTP."]);
+  if(observed.length){
+ const success=observed.filter(e=>e.status>=200&&e.status<300).length;
+ rows.push([success===observed.length?2:1,product,success+" de "+observed.length+" sinais com resposta HTTP 2xx. Confira o recebimento na plataforma."]);
+ }
  }
  if(!events.length)rows.push([1,"Repetir a gravação","Comece antes de abrir a página e execute apenas uma ação de teste."]);
  rows.push([3,"Recebimento na plataforma","Compare o horário do teste com o registro na plataforma de destino."]);
@@ -1360,7 +1363,7 @@ function readNetwork(data){
   }else continue;
   const raw=r.postData?.text;
   const bodies=typeof raw==="string"&&raw.length<250000&&!/^\s*[{[]/.test(raw)?raw.trim().split(/\r?\n/).slice(0,100):[""];
-  const time=Date.parse(row.startedDateTime),status=Number(row.response?.status)||0;
+  const time=Date.parse(row.startedDateTime),status=Math.max(0,Number(row.response?.status)||0);
   for(const body of bodies){
    const post=new URLSearchParams(body);
    const get=k=>post.get(k)||u.searchParams.get(k)||"";
@@ -1377,7 +1380,7 @@ function readNetwork(data){
    }
    const safe=/^[a-zA-Z_][\w.]{0,39}$/.test(event)?event:"";
    let page="";try{const loc=new URL(get("dl")||get("url"));page=loc.origin+loc.pathname}catch{}
-   if(events.length>=30000)throw Error("Muitos eventos. Grave apenas uma ação de cada vez.");events.push({product,dest,event:safe,status,time,page,route:act||path,label:get("label"),entry:row});
+   if(events.length>=30000)throw Error("Muitos eventos. Grave apenas uma ação de cada vez.");events.push({product,dest,event:safe,status,time,page,route:act||path,label:get("label"),order:get("ep.transaction_id")||get("epn.transaction_id")||get("oid"),entry:row});
   }
  }
  events.sort((a,b)=>a.time-b.time);
@@ -1385,11 +1388,11 @@ function readNetwork(data){
  for(const e of events){
   if(!Number.isFinite(e.time)||!e.event||e.status<200||e.status>=300||["remarketing","user_engagement","scroll","session_start"].includes(e.event))continue;
   if(e.product==="Google Ads"&&(!e.label||e.route!=="conversion"))continue;
-  const key=JSON.stringify([e.product,e.dest,e.event,e.page,e.route,e.label]),last=recent.get(key);
+  const key=JSON.stringify([e.product,e.dest,e.event,e.page,e.route,e.label,e.order]),last=recent.get(key);
   if(last&&last.entry!==e.entry&&e.time-last.time<=1500)e.repeat=true;
   recent.set(key,e);
  }
- return {loaders:[...loaders],events:events.map(({page,label,entry,route,...safe})=>({...safe,site:guided?.url&&page===guided.url?guided.url:page?"other":""}))};
+ return {loaders:[...loaders],events:events.map(({page,label,order,entry,route,...safe})=>({...safe,site:guided?.url&&page===guided.url?guided.url:page?"other":""}))};
 }
 function renderNetwork(data,demo,again=false){
  const result=again?data:readNetwork(data);
@@ -1398,17 +1401,20 @@ function renderNetwork(data,demo,again=false){
  const focused=assess(events,demo);
  const guidedHTML=focused?'<article class="overview"><b>'+esc(focused[0])+'</b><p>'+esc(focused[1])+'</p></article>':"";
  const box=$("#harReport"),legacy=events.some(e=>e.product==="UA legado"),repeat=events.filter(e=>e.repeat).length;
- const failed=events.filter(e=>!e.status||e.status>=400).length;
+ const failed=events.filter(e=>e.status<=0||e.status>=400).length;
+ const redirects=events.filter(e=>e.status>=300&&e.status<400).length;
+ const success=events.filter(e=>e.status>=200&&e.status<300).length;
  const scope=(guided&&!demo?"Os indicadores gerais e a sequência técnica consideram a gravação inteira. Apenas a comparação da ação usa a página vinculada. ":"")+"Leitura local de requisições reconhecidas do Google Analytics, Google Ads e Meta. Uma resposta HTTP não confirma processamento, atribuição ou venda. Destinos próprios, medições no servidor e formatos não reconhecidos podem ficar de fora.";
  const findings=[];
  if(!events.length)findings.push(["Nenhum envio reconhecido",loaders.length?"A gravação contém carregadores, mas não localizamos eventos compatíveis.":"Não encontramos sinais compatíveis nesta gravação.","Confira a aba gravada e o consentimento. Repita o teste desde o carregamento."]);
  if(repeat)findings.push(["Possível repetição", "Em "+[...new Set(events.filter(e=>e.repeat).map(e=>e.product+" · "+(Object.hasOwn(actionNames,e.event)?actionNames[e.event]:"evento personalizado")))].slice(0,4).join(", ")+", houve envios ao mesmo destino em até 1,5 segundo, com respostas HTTP de sucesso.","Se você fez apenas uma ação, compare o horário, o disparo e o destino no Tag Assistant. Reenvios e ações rápidas também podem explicar o sinal."]);
  if(legacy)findings.push(["Envio para Analytics antigo","Apareceu uma tentativa de envio para Universal Analytics.","Localize a origem e confirme a cobertura do GA4 antes de retirar o código antigo."]);
+ if(redirects)findings.push(["Respostas HTTP 3xx",redirects+" sinal(is) com redirecionamento ou outra resposta 3xx.","Confira a requisição seguinte e a resposta final antes de concluir que o envio funcionou."]);
  if(failed)findings.push(["Requisições sem resposta ou com erro","Há tentativas com status ausente ou erro HTTP.","Confira o consentimento e a rede. Uma tentativa sem resposta pode ter sido interrompida ao mudar de página."]);
  if(events.length&&!findings.length)findings.push(["Confira a ação esperada","Há atividade de medição. Nenhum alerta pelas regras desta leitura.","Compare a ação realizada com o evento observado e seu destino. Confira o registro na plataforma."]);
  if(events.some(e=>e.product==="Google Ads"))findings.push(["Como ler o Google Ads","Uma ação pode produzir várias requisições. A contagem de sinais não representa o total de conversões.","Compare o ID e o rótulo no Tag Assistant. Chamadas auxiliares e de remarketing não entram no alerta de repetição do Ads."]);
  const header=`<div class="reporthead"><b>TagAudit · ${demo?"EXEMPLO FICTÍCIO":"Gravação de rede"}</b><span>${new Date().toLocaleDateString("pt-BR")}</span></div><h2>Eventos observados</h2>`;
- const metrics=`<div class="stats"><div>Sinais de envio<b>${events.length}</b></div><div>Repetições a conferir<b>${repeat}</b></div><div>Erros ou sem resposta<b>${failed}</b></div></div>`;
+ const metrics=`<p><b>${success} de ${events.length} sinais com resposta HTTP 2xx</b> · A plataforma ainda precisa confirmar o registro.</p><div class="stats"><div>Sinais de envio<b>${events.length}</b></div><div>Repetições a conferir<b>${repeat}</b></div><div>Erros ou sem resposta<b>${failed}</b></div></div>`;
  const summary=findings.map(([title,why,step])=>`<article class="overview"><b>${title}</b><p>${why}</p>${step}</article>`).join("");
  const label=e=>Object.hasOwn(actionNames,e.event)?actionNames[e.event]:e.event==="remarketing"?"Configuração ou remarketing":"Evento técnico";
  const clock=e=>Number.isFinite(e.time)?new Date(e.time).toISOString().replace("T"," ").slice(0,-1):"—";
@@ -1427,7 +1433,7 @@ function renderNetwork(data,demo,again=false){
  const more=()=>{const next=events.slice(offset,offset+50);$("#logRows").insertAdjacentHTML("beforeend",next.map(e=>row(e,false)).join(""));offset+=next.length;$("#moreRows").hidden=offset>=events.length};
  more();$("#moreRows").onclick=more;
  const title=demo?"TagAudit · EXEMPLO FICTÍCIO":"TagAudit · Gravação de rede";
- $("#harShare").onclick=()=>prepareHandoff([title,focused?focused.slice(0,2).join("\n"):"Ação testada: [descreva antes de enviar]","Sinais de envio: "+events.length+" · Repetições a conferir: "+repeat+" · Erros ou sem resposta: "+failed,...findings.map(a=>a.join(" — ")),scope,"Amostra de "+excerpt.length+" registros em UTC",excerpt.map(e=>[clock(e),e.product,e.dest,safeName(e),e.status||"sem resposta",e.repeat?"revisar repetição":""].filter(Boolean).join(" · ")).join("\n"),"Pode verificar os disparos e o recebimento de cada ação na plataforma?"].join("\n\n"));
+ $("#harShare").onclick=()=>prepareHandoff([title,focused?focused.slice(0,2).join("\n"):"Ação testada: [descreva antes de enviar]","Respostas HTTP 2xx: "+success+" de "+events.length+" · Repetições a conferir: "+repeat+" · Erros ou sem resposta: "+failed,...findings.map(a=>a.join(" — ")),scope,"Amostra de "+excerpt.length+" registros em UTC",excerpt.map(e=>[clock(e),e.product,e.dest,safeName(e),e.status||"sem resposta",e.repeat?"revisar repetição":""].filter(Boolean).join(" · ")).join("\n"),"Pode verificar os disparos e o recebimento de cada ação na plataforma?"].join("\n\n"));
  $("#harPDF").onclick=()=>{$("#paper").innerHTML=header+dashboard.paper+guidedHTML+metrics+"<p>"+esc(overview)+"</p>"+summary+"<p>"+scope+"</p><section class=technical>"+header+technical+"<p>Amostra de "+excerpt.length+" registros com prioridade para alertas. Nomes personalizados omitidos.</p>"+excerpt.map(e=>row(e,true)).join("")+dashboard.appendix+"</section>";document.body.classList.add("preview");window.print()};
  $("#harReset").onclick=()=>{resetNetwork();clearGuide();$("#harPick").focus()};
  box.focus();box.scrollIntoView();
@@ -1454,7 +1460,7 @@ $("#harDemo").onclick=()=>{
  const name={wa:"whatsapp",tel:"ligar",buy:"purchase",form:"generate_lead",view:"page_view"}[key];
  renderNetwork({log:{entries:[name,name,key==="form"?"page_view":"generate_lead"].map((event,i)=>({startedDateTime:new Date(Date.UTC(2026,0,1,12,0,0,[0,350,7000][i])).toISOString(),request:{method:"GET",url:"https://www.google-analytics.com/g/collect?tid=G-EXEMPLO01&en="+event},response:{status:i===2?0:204}}))}},true)
 };
-</script><script src="./tag-account.js"></script></body>
+</script><script src="./tag-account.js?v=clients1"></script></body>
 </html>
 
 
