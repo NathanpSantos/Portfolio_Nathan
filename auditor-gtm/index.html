@@ -289,6 +289,68 @@ nav svg{width:19px;height:19px}
 #actionTracker .crm-grid label{font-size:14px;min-width:0}
 #actionTracker .crm-grid :is(input,select){box-sizing:border-box;display:block;font:inherit;font-weight:400;width:100%;min-width:0;max-width:none;padding:9px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #actionTracker input[type=checkbox]{width:auto}
+</style><style>@media screen{
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#web .hero{gap:clamp(18px,4vw,50px)}
+#web h1{font-size:clamp(29px,3.4vw,44px);letter-spacing:-.045em;line-height:1.1;text-wrap:balance}
+#web .lead{margin:0;max-width:42ch}
+#siteForm{background:var(--sf);border:1px solid var(--line);box-shadow:0 12px 32px #18385e0d;padding:clamp(16px,2.5vw,28px)}
+#siteForm #site{font-size:16px;margin:10px 0 14px}
+#siteForm .how{margin:12px 0 4px}
+#siteForm details{margin-top:10px;font-size:14px}
+#siteForm summary,#webResult summary{cursor:pointer;color:var(--acc);font-weight:600}
+#siteForm .btn,#webResult .btn{min-height:44px;margin:0}
+#siteForm .formBtns,.handoffBar{display:flex;gap:8px;flex-wrap:wrap}
+#siteForm .btn,.handoffBar .btn{flex:1 1 auto}
+#siteForm #sampleSite{background:transparent;color:var(--acc)}
+#webResult .goalPick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-block:1px solid var(--line);padding:12px 0;margin:14px 0 20px}
+.goalPick label{font-weight:650;font-size:15px}
+.goalPick select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;flex:1;min-width:145px;max-width:100%}
+#webResult .boardLead{padding:15px 18px;background:color-mix(in srgb,var(--acc) 6%,var(--sf));border-radius:0 12px 12px 0}
+#webResult .handoffBar{margin:20px 0 8px}
+#webResult .formatNote{margin:0 0 22px}
+#webResult .viewSwitch{margin:18px 0 12px}
+#webResult .support{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+#webResult .support h3{font-size:18px}
+#webResult .support details,#webResult .support .goalCard{margin-block:10px}
+#webResult .support #actionTracker summary span{font-size:14px}
+#webResult .support #actionTracker summary span:empty{display:none}
+
+#webResult #pageCompare:empty{display:none}
+#webResult .address{overflow-wrap:anywhere}
+#webResult .reporthead{flex-wrap:wrap}
+#webResult .states button{min-height:76px}
+@media(max-width:1099px){
+aside{position:sticky;top:0;z-index:25;background:var(--bg);padding:5px 0}
+aside nav{display:flex;justify-content:space-evenly;gap:2px;margin:0}
+aside nav a{min-height:44px}
+html{scroll-padding-top:72px}
+.brand{margin:10px 0 14px;padding-bottom:12px}
+}
+@media(max-width:680px){
+main{padding:0 12px 48px}
+aside nav{display:grid;grid-template-columns:1fr 1.15fr 1.44fr 1.1fr .8fr}
+aside nav a{justify-content:center;flex-direction:column;gap:3px;padding:5px 0;font-size:clamp(10px,2.95vw,12px);line-height:1.3}
+aside nav svg{width:18px;height:18px}
+.brand .eyebrow{display:none}
+#who{max-width:48vw}
+#modes{width:100%;max-width:none}
+#modes button{min-height:42px;line-height:1.2}
+#web .hero{margin:20px 0}
+#web .lead{font-size:15px}
+#web .eyebrow{font-size:11px;margin-bottom:10px}
+#webResult .goalPick{gap:5px}
+.goalPick label,.goalPick select{flex-basis:100%}
+#webResult h2{font-size:22px}
+#siteForm .formBtns .btn{width:auto;font-size:14px;padding:9px}
+#webResult .viewSwitch button{min-height:44px;padding:7px;font-size:13px}
+#webResult .boardLead{font-size:14px;padding:12px}
+#webResult .boardLead b{font-size:17px}
+#webResult .handoffBar .btn{width:auto;padding:9px;font-size:14px}
+#webResult .reporthead{font-size:12px}
+#webResult .address{margin-bottom:8px}
+}
+}
 </style></head>
 <body>
 <dialog id="handoff" aria-labelledby="briefHeading">
@@ -303,9 +365,9 @@ nav svg{width:19px;height:19px}
 <aside><div class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 22V10l9 9 9-9v12" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>TagAudit</div><nav aria-label="Navegação"><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>Auditar</a><a href="#res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Resultado</a><a href="#sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18M12 10v5"/></svg>Anunciantes</a><a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4v17h18M7 16l5-6 4 3 5-8"/></svg>Histórico</a><a href="#cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21a8 8 0 0 1 16 0M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Conta</a></nav></aside>
 <header class="brand"><strong class="smallmark">TagAudit</strong><span class="eyebrow" style="margin:0">MKTek</span><a href="#cloud"><img hidden id="avatar" referrerpolicy="no-referrer" alt=""><span id="who">Minha conta</span></a></header>
 <div id="modes" aria-label="Tipo de análise">
-<button type="button" id="urlMode" aria-pressed="true">Página por URL</button>
-<button type="button" id="jsonMode" aria-pressed="false">Container GTM</button>
-<button type="button" id="harMode" aria-pressed="false">Eventos (HAR)</button>
+<button type="button" id="urlMode" aria-pressed="true">Site por URL</button>
+<button type="button" id="jsonMode" aria-pressed="false">GTM · JSON</button>
+<button type="button" id="harMode" aria-pressed="false">Eventos · HAR</button>
 </div>
 <section id="networkPane" hidden>
 <div class="hero"><div><div class="eyebrow">TESTE DE EVENTOS · BETA</div>
@@ -325,14 +387,15 @@ nav svg{width:19px;height:19px}
 <section class="coverage" id="harReport" tabindex="-1" hidden></section>
 </section>
 <section id="web">
-<div class="hero"><div><div class="eyebrow">DIAGNÓSTICO PÚBLICO · BETA</div>
-<h1>Seu site mede os contatos que recebe?</h1>
-<p class="lead">Veja o que o código da página indica e quais testes pedir ao especialista. Gere um relatório para compartilhar sem precisar de acesso ao GTM.</p></div>
+<div class="hero"><div><div class="eyebrow">ANÁLISE DE SITE</div>
+<h1>Como seu site mede os contatos?</h1>
+<p class="lead">Veja quais tags aparecem na página e o que testar nas campanhas, mesmo sem acesso ao GTM.</p></div>
 <form class="drop" id="siteForm">
-<label for="site">Endereço da página pública</label>
+<label for="site">Cole o endereço da página</label>
 <input type="text" inputmode="url" autocomplete="url" maxlength="1500" placeholder="www.empresa.com.br/oferta" id="site" required>
-<button class="btn pri" id="visit">Analisar página</button><button class="btn" id="sampleSite" type="button">Testar portfólio</button>
-<p class="how">Entre na <a href="#cloud">conta</a> para consultar outros sites. O servidor recebe o endereço HTTPS sem parâmetros e consulta o HTML inicial e até três containers GTM públicos. Use apenas páginas públicas.</p>
+<div class="formBtns"><button class="btn pri" id="visit">Analisar página</button><button class="btn" id="sampleSite" type="button">Ver exemplo</button></div>
+<p class="how"><a href="#cloud">Entre na conta</a> para analisar outros sites. Teste o exemplo sem entrar.</p>
+<details><summary>O que a análise verifica?</summary><p>Use uma página pública. O servidor recebe a URL HTTPS sem parâmetros e lê o código inicial e até três contêineres públicos do GTM. A análise não clica em botões nem confirma conversões.</p></details>
 <details class="paste" id="fileOption"><summary>Usar HTML salvo no computador</summary>
 <p>Abra a página, salve como HTML e selecione o arquivo. Esta análise ocorre no navegador, sem envio do conteúdo.</p>
 <input type="file" id="siteFile" accept=".html,.htm,text/html"></details>
@@ -369,7 +432,7 @@ nav svg{width:19px;height:19px}
 <section id="sales" class="coverage">
 <div class="eyebrow">COMERCIAL · NESTE NAVEGADOR</div>
 <div class="hrow"><h2>Anunciantes</h2><button class="btn pri" id="newClient">Cadastrar anunciante</button><button class="btn" id="csv">Exportar CSV</button></div>
-<form id="clientStart" hidden><label>Endereço da página pública<input id="clientUrl" required placeholder="empresa.com.br" maxlength="1500"></label><small>Uma oportunidade por URL. Parâmetros e fragmentos serão descartados.</small><div class="hrow"><button class="btn">Continuar</button></div><p role="status" id="urlFeedback"></p></form>
+<form id="clientStart" hidden><label>Cole o endereço da página<input id="clientUrl" required placeholder="empresa.com.br" maxlength="1500"></label><small>Uma oportunidade por URL. Parâmetros e fragmentos serão descartados.</small><div class="hrow"><button class="btn">Continuar</button></div><p role="status" id="urlFeedback"></p></form>
 <p>Cadastre uma página ou salve uma análise. Acompanhe até cinco diagnósticos salvos por URL. Os registros ficam neste perfil do navegador, mesmo ao sair da conta. As datas organizam a lista, sem enviar mensagens ou notificações.</p>
 <details id="workDesk" class="goalCard">
 <summary style="cursor:pointer;font-weight:700">Planos de ação · <span id="workCount"></span></summary>
@@ -1229,11 +1292,19 @@ function presentSite(url,s,local){
  const panel=()=>siteBoard(s,currentReview,local||ok.length<s.gtm.length,$("#siteGoal").value,priorities[0]);
  const request=()=>["Olá! Pode validar a medição desta página?",name,"Objetivo · "+testsByGoal[$("#siteGoal").value][0],...comparison.text,date+" · "+scope,"Prioridades · "+currentReview.impact,...priorities.map(([a,b,c],i)=>(i+1)+". "+a+"\n"+b+"\n"+c),"Evidências da análise estática",inventory,...evidence,...(paths.length?[routeTitle,routeHelp,...paths.map(row=>row.join("\n"))]:[]),limit,"Por favor, informe o que foi testado, o resultado esperado e o observado em cada destino. Se houver divergência, indique a correção sugerida e como vamos validar depois."].join("\n\n");
  const box=$("#webResult");box.hidden=false;
- box.innerHTML=intro+`<div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo do anunciante</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Análise técnica</button></div>
-  <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação técnica</button><button class="btn" id="webPdf">Salvar relatório em PDF</button></div>
- <div id="webBoard"></div>${local?"":'<section id="pageCompare" class="goalCard" aria-live="polite"></section>'}<div class="goalCard"><label for="siteGoal">Qual ação você quer conferir?</label><select id="siteGoal"></select><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Conferir com uma gravação HAR →</button><small>Sem arquivo? Use “Pedir validação técnica” para encaminhar este teste.</small></div><details class="goalCard" id="actionTracker"></details><div id="simpleView"><div id="goalSummary"></div>${routeView?`<details class="gloss"><summary>Onde cada código aparece</summary>${routeView.slice(routeView.indexOf("</h3>")+5)}</details>`:""}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2><div id="goalSteps"></div></div>
- <p class="formatNote">O PDF inclui o resumo e a análise técnica. Para encaminhar uma mensagem, use “Pedir validação técnica”.</p>
- <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
+ box.innerHTML=intro+`
+ <div class="goalPick"><label for="siteGoal">O que você quer medir?</label><select id="siteGoal"></select></div>
+ <div id="webBoard"></div>
+ <div class="handoffBar"><button class="btn pri" id="sendBrief">Pedir validação</button><button class="btn" id="webPdf">Salvar PDF</button></div>
+ <p class="formatNote">Revise a mensagem antes de enviar ao especialista. O PDF inclui o resumo e os detalhes técnicos.</p>
+ <div class="viewSwitch"><button id="simpleBtn" aria-pressed="true" aria-controls="simpleView">Resumo</button><button id="expertBtn" aria-pressed="false" aria-controls="expertView">Detalhes técnicos</button></div>
+<div id="simpleView"><div id="goalSummary"></div>${routeView?`<details class="gloss"><summary>Onde cada código aparece</summary>${routeView.slice(routeView.indexOf("</h3>")+5)}</details>`:""}${glossary}</div><div hidden id="expertView">${title}${signals}<h2>Roteiro de validação</h2><div id="goalSteps"></div></div>
+
+ <section class="support"><h3>Acompanhar os ajustes</h3>
+ <details class="goalCard" id="actionTracker"></details>
+ ${local?"":'<section id="pageCompare" class="goalCard" aria-live="polite"></section>'}
+ <div class="goalCard"><b>Testar um evento no navegador</b><p id="objective" aria-live="polite"></p><button class="btn" id="goHar">Analisar gravação HAR →</button><small>Use um arquivo de rede para conferir os envios da ação escolhida.</small></div></section>
+  <details class="gloss" id="salesTools"><summary>Ferramentas de prospecção</summary><h3>Conversa com o anunciante</h3><textarea id="pitch" aria-label="Abordagem editável"></textarea><button class="btn" id="webCopy">Copiar abordagem</button><small id="copied" role="status"></small></details>
  <div class="hrow"><button class="btn" id="capture">Salvar oportunidade</button><button class="btn" id="webClear">Limpar análise</button></div><p role="status" id="leadError"></p>`;
  const changeView=technical=>{for(const [id,active] of [["simple",!technical],["expert",technical]]){$("#"+id+"View").hidden=!active;$("#"+id+"Btn").setAttribute("aria-pressed",active)}};
  $("#simpleBtn").onclick=()=>changeView(false);$("#expertBtn").onclick=()=>changeView(true);
@@ -1261,7 +1332,7 @@ function presentSite(url,s,local){
   document.body.classList.add("preview");window.print()
  };
  $("#webClear").onclick=()=>{if(guided){resetNetwork();clearGuide()}box.replaceChildren();box.hidden=true;$("#siteForm").reset();$("#webState").textContent="";$("#site").focus()};
- box.focus();box.scrollIntoView({block:"start"});
+ box.focus({preventScroll:true});box.scrollIntoView({block:"start"});
 }
 async function analyzeSite(input,file){
  if(guided){resetNetwork();clearGuide()}const num=++job,state=$("#webState");
@@ -1681,6 +1752,18 @@ $("#harDemo").onclick=()=>{
  const name={wa:"whatsapp",tel:"ligar",buy:"purchase",form:"generate_lead",view:"page_view"}[key];
  renderNetwork({log:{entries:[name,name,key==="form"?"page_view":"generate_lead"].map((event,i)=>({startedDateTime:new Date(Date.UTC(2026,0,1,12,0,0,[0,350,7000][i])).toISOString(),request:{method:"GET",url:"https://www.google-analytics.com/g/collect?tid=G-EXEMPLO01&en="+event},response:{status:i===2?0:204}}))}},true)
 };
+
+const loginHint=$("#siteForm .how");
+function updateLoginHint(){loginHint.hidden=!!$("#logout")&&!$("#logout").hidden}
+new MutationObserver(updateLoginHint).observe($("#cloud"),{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+updateLoginHint();
+function activeNav(){
+ const sections=["#sales","#history","#cloud","#webResult","#harReport","#res"];
+ const anchor=sections.find(id=>{const el=$(id);if(!el||!el.getClientRects().length)return false;const rect=el.getBoundingClientRect();return rect.top<=Math.min(innerHeight*.35,240)&&rect.bottom>90});
+ const current=["#webResult","#harReport"].includes(anchor)?"#res":anchor||"#new";
+ document.querySelectorAll("nav a").forEach(a=>{a.classList.toggle("current",a.hash===current);if(a.hash===current)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current")});
+}
+window.addEventListener("scroll",activeNav,{passive:true});window.addEventListener("hashchange",activeNav);activeNav();
 </script><script src="./tag-account.js?v=clients1"></script></body>
 </html>
 
