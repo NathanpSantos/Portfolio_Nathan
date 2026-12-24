@@ -1601,19 +1601,26 @@ function assess(events,demo){
  const observed=new Set(events.filter(e=>!linked?.url||e.site===linked.url).map(e=>e.dest));
  const dests=ids.map(id=>id+" · "+(observed.has(id)?"apareceu":"não observado")).join(" / ");
  const destHit=[...new Set(same.map(e=>e.dest))].slice(0,8);
+ const ads=events.filter(e=>e.product==="Google Ads"&&e.event==="conversion"&&(!linked?.url||e.site===linked.url));
+ const adsOK=ads.filter(e=>e.status>=200&&e.status<300);
+ const adsOnly=!matches.length&&ads.length>0;
+ const action=name==="WhatsApp"?"um clique no WhatsApp":"a ação escolhida";
  let result=!matches.length?"Sem evento com nome compatível":!same.length?"O evento apareceu, mas falta confirmar a página":!ok.length?"Há tentativa, sem resposta de sucesso":repeated?"Possível repetição a conferir":"Há evento compatível com resposta HTTP de sucesso";
+ if(adsOnly)result=adsOK.length?"Sinal do Google Ads; ação não confirmada":"Tentativa de envio ao Google Ads; ação não confirmada";
  const details=[demo?"Exemplo fictício, sem vínculo com a página.":linked?.url?"Página vinculada: "+linked.host+". Comparação por domínio e caminho, sem parâmetros.":"Leitura da gravação inteira, sem filtro de página.",
   same.length+(same.length===1?" sinal compatível no escopo, ":" sinais compatíveis no escopo, ")+ok.length+" com resposta 2xx."];
  if(linked?.ids.length&&destHit.some(id=>/^(AW-|G-)/.test(id)&&!linked.ids.includes(id)))details.push("Há um destino Google do evento que não apareceu na análise da página. Confira a propriedade com o especialista.");
  if(destHit.length)details.push("Destinos do evento: "+destHit.join(", ")+".");
  if(other||missing)details.push("Fora da comparação: "+other+" em outro endereço e "+missing+" sem endereço verificável. Verifique também páginas de confirmação.");
  if(dests)details.push("Destinos da página em qualquer evento: "+dests+".");
- if(!matches.length)details.push("O evento pode usar outro nome. Consulte a sequência técnica.");
- if(events.some(e=>e.product==="Google Ads"))details.push("Ações do Ads exigem conferir o rótulo. Uma conversão genérica não identifica a ação.");
+ if(ads.length)details.push(ads.length+(ads.length===1?" sinal de conversão do Google Ads no escopo, ":" sinais de conversão do Google Ads no escopo, ")+adsOK.length+" com resposta HTTP 2xx. Isso não identifica, por si só, "+action+". Confira o ID e o rótulo da conversão no Tag Assistant e o recebimento na conta.");
+ if(!matches.length&&!adsOnly)details.push("O evento pode usar outro nome. Consulte a sequência técnica.");
+ if(events.some(e=>e.product==="Google Ads"&&e.event==="remarketing"))details.push("Sinais de configuração ou remarketing não confirmam uma conversão.");
+ if(!ads.length&&events.some(e=>e.product==="Google Ads"&&e.event!=="remarketing"))details.push("Há outros sinais do Ads na gravação. Confira o ID, o rótulo e a página em que ocorreram; não identificam a ação por si só.");
  details.push("O nome e o status não comprovam o resultado comercial. "+how);
  const mismatch=linked?.ids.length&&destHit.some(id=>/^(AW-|G-)/.test(id)&&!linked.ids.includes(id));
  const level=repeated||mismatch||!same.length||ok.length!==same.length?1:2;
- return [name+" · "+result,details.join(" "),level,repeated?"Compare os horários com a ação realizada.":mismatch?"Confira se o destino do evento pertence à empresa.":!same.length?"Confira o nome do evento e a página em que a ação termina.":ok.length!==same.length?"Verifique o status das tentativas antes de considerar a ação medida.":"O nome é compatível com a ação escolhida. Confirme a entrada do evento na conta."]
+ return [name+" · "+result,details.join(" "),level,repeated?"Compare os horários com a ação realizada.":mismatch?"Confira se o destino do evento pertence à empresa.":adsOnly?"Compare o ID e o rótulo da conversão no Tag Assistant e confirme o recebimento na conta.":!same.length?"Confira o nome do evento e a página em que a ação termina.":ok.length!==same.length?"Verifique o status das tentativas antes de considerar a ação medida.":"O nome é compatível com a ação escolhida. Confirme a entrada do evento na conta."]
 }
 $("#testGoal").innerHTML='<option value="">Todos os eventos</option>'+goalOptions;
 function rerun(){
